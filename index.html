@@ -42,7 +42,15 @@
       var link = document.getElementById("launch");
       link.href = target;
       link.classList.remove("hidden");
-      window.location.href = target;
+      // Let the page finish painting before attempting the handoff, so the
+      // fallback button is visible and tappable if the automatic redirect
+      // is blocked (e.g. inside an in-app browser).
+      var go = function () { window.location.href = target; };
+      if (document.readyState === "complete") {
+        setTimeout(go, 700);
+      } else {
+        window.addEventListener("load", function () { setTimeout(go, 700); });
+      }
     } else {
       document.getElementById("status").classList.add("hidden");
       document.getElementById("incomplete").classList.remove("hidden");
