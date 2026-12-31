@@ -8,25 +8,27 @@
     <title>Bar Display</title>
     <style>
       :root {
-        --bg: #17100a;
-        --bg-soft: #211710;
-        --card: #241a10;
-        --card-edge: #3d2c1b;
+        --bg: #060609;
+        --bg-soft: #101017;
+        --card: #12121a;
+        --card-edge: #33333f;
         --cream: #f4ead3;
-        --cream-dim: #cdbfa3;
-        --cream-faint: #9c8c6f;
+        --cream-dim: #cfc8b8;
+        --cream-faint: #9a97a3;
         --amber: #e2a458;
         --amber-deep: #b97c2e;
         --gold: #e8c476;
         --gold-bright: #f7e08e;
         --gold-dim: rgba(226, 164, 88, 0.4);
-        --green: #8fc97a;
-        --red: #e07a5f;
+        --silver: #c9ccd8;
+        --silver-bright: #f2f3f7;
+        --silver-dim: rgba(201, 204, 216, 0.38);
         --radius: 14px;
         /* index-card stock */
         --paper: #f8f1dc;
         --paper-deep: #efe3c2;
         --paper-deep2: #e7d7ab;
+        --paper-silver: #e9e7e0;
         --ink: #33241a;
         --ink-dim: #6b543c;
         --ink-faint: #96835f;
@@ -39,8 +41,8 @@
       body {
         margin: 0;
         background:
-          radial-gradient(1100px 480px at 85% -80px, rgba(226, 164, 88, 0.13), transparent 60%),
-          radial-gradient(900px 420px at 8% -60px, rgba(185, 124, 46, 0.1), transparent 60%),
+          radial-gradient(1100px 480px at 85% -80px, rgba(226, 164, 88, 0.14), transparent 60%),
+          radial-gradient(900px 420px at 8% -60px, rgba(201, 204, 216, 0.1), transparent 60%),
           var(--bg);
         color: var(--cream);
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -55,7 +57,8 @@
       .frame {
         position: fixed;
         inset: 10px;
-        border: 1px solid rgba(226, 164, 88, 0.3);
+        border: 1px solid rgba(201, 204, 216, 0.35);
+        box-shadow: inset 0 0 0 3px var(--bg), inset 0 0 0 4px rgba(226, 164, 88, 0.35);
         border-radius: 18px;
         pointer-events: none;
         z-index: 40;
@@ -82,6 +85,8 @@
       .frame .c-tr::after { top: -8px; right: -7px; }
       .frame .c-bl::after { bottom: -8px; left: -7px; }
       .frame .c-br::after { bottom: -8px; right: -7px; }
+      .frame .c-tr, .frame .c-bl { border-color: var(--silver); }
+      .frame .c-tr::after, .frame .c-bl::after { color: var(--silver); }
 
       /* ---------- Masthead ---------- */
       .masthead { position: relative; padding: 10px 2px 2px; }
@@ -102,6 +107,12 @@
       .burst.b1 { width: 120px; height: 120px; top: -34px; right: 6%; opacity: 0.75; }
       .burst.b2 { width: 74px; height: 74px; top: 30px; right: 26%; opacity: 0.5; transform: rotate(18deg); }
       .burst.b3 { width: 58px; height: 58px; top: -16px; left: 38%; opacity: 0.4; transform: rotate(-12deg); }
+      .burst.silver {
+        background: repeating-conic-gradient(from 0deg, rgba(201, 204, 216, 0.5) 0deg 2deg, transparent 2deg 30deg);
+      }
+      .burst.silver::after {
+        background: radial-gradient(circle, rgba(242, 243, 247, 0.85) 0 3px, transparent 4px);
+      }
       .confetti {
         position: absolute;
         inset: 0;
@@ -109,8 +120,8 @@
         opacity: 0.55;
         background-image:
           radial-gradient(circle 2.5px, var(--gold) 96%, transparent),
-          radial-gradient(circle 2px, #c96f4a 96%, transparent),
-          radial-gradient(circle 2px, #8fc97a 96%, transparent),
+          radial-gradient(circle 2px, var(--silver) 96%, transparent),
+          radial-gradient(circle 2px, var(--silver-bright) 96%, transparent),
           radial-gradient(circle 2.5px, var(--amber) 96%, transparent);
         background-size: 170px 110px, 230px 140px, 260px 120px, 150px 130px;
         background-position: 12px 6px, 60px 34px, 110px 12px, 34px 58px;
@@ -139,7 +150,7 @@
         font-weight: 700;
         letter-spacing: 0.14em;
         line-height: 1;
-        background: linear-gradient(100deg, #b97c2e 0%, var(--gold-bright) 38%, var(--gold) 62%, #c9902e 100%);
+        background: linear-gradient(100deg, #b97c2e 0%, var(--gold-bright) 30%, var(--silver-bright) 52%, var(--silver) 68%, #c9902e 100%);
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
@@ -150,6 +161,10 @@
         vertical-align: 0.55em;
         color: var(--gold);
         -webkit-text-fill-color: var(--gold);
+      }
+      .year-badge .spark:last-child {
+        color: var(--silver);
+        -webkit-text-fill-color: var(--silver);
       }
       .masthead .flourish {
         position: relative;
@@ -204,7 +219,7 @@
         border-radius: 7px;
         box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
       }
-      .card-slot::before { background: var(--paper-deep2); transform: rotate(1.15deg) translate(2px, 2px); }
+      .card-slot::before { background: var(--paper-silver); transform: rotate(1.15deg) translate(2px, 2px); }
       .card-slot::after { background: var(--paper-deep); transform: rotate(-0.85deg) translate(-2px, 1px); }
       .card-slot:nth-child(3n)::before { transform: rotate(-1.05deg) translate(-2px, 2px); }
       .card-slot:nth-child(3n)::after { transform: rotate(0.9deg) translate(2px, 1px); }
@@ -317,64 +332,13 @@
         min-width: 0;
         min-height: 44px;
         padding: 8px 8px;
-        background: transparent;
-        border: 0;
         border-bottom: 1px solid var(--card-edge);
         color: var(--cream);
-        font: inherit;
-        text-align: left;
-        cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
       }
-      .bottle:active { background: var(--bg-soft); }
       .bottle .btext { flex: 1 1 auto; min-width: 0; line-height: 1.3; }
       .bottle .bname { font-size: 1rem; font-weight: 700; }
       .bottle .bnote { font-size: 0.92rem; color: var(--cream-faint); margin-left: 7px; }
       .bottle .bnote::before { content: "· "; }
-      .bottle .bstatus {
-        margin-left: auto;
-        flex: 0 0 auto;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 0.76rem;
-        font-weight: 700;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        padding-left: 10px;
-      }
-      .bottle .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
-      .bottle[data-status="0"] .bstatus { color: var(--green); }
-      .bottle[data-status="0"] .dot { background: var(--green); }
-      .bottle[data-status="1"] .bstatus { color: var(--amber); }
-      .bottle[data-status="1"] .dot { background: var(--amber); }
-      .bottle[data-status="2"] .bstatus { color: var(--red); }
-      .bottle[data-status="2"] .dot { background: var(--red); }
-      .bottle[data-status="2"] { opacity: 0.55; }
-      .bottle[data-status="2"] .bname { text-decoration: line-through; }
-
-      /* ---------- Footer ---------- */
-      footer {
-        margin-top: 54px;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 14px 20px;
-      }
-      footer p { margin: 0; font-size: 0.92rem; color: var(--cream-faint); }
-      #reset-btn {
-        min-height: 44px;
-        padding: 8px 18px;
-        background: transparent;
-        border: 1px solid var(--gold-dim);
-        border-radius: 10px;
-        color: var(--cream-dim);
-        font: inherit;
-        font-size: 0.95rem;
-        font-weight: 600;
-        cursor: pointer;
-      }
-      #reset-btn:active { background: var(--bg-soft); }
 
       @media (max-width: 560px) {
         body { padding-left: 16px; padding-right: 16px; font-size: 16px; }
@@ -399,8 +363,8 @@
       <header class="masthead">
         <div class="confetti" aria-hidden="true"></div>
         <div class="burst b1" aria-hidden="true"></div>
-        <div class="burst b2" aria-hidden="true"></div>
-        <div class="burst b3" aria-hidden="true"></div>
+        <div class="burst b2 silver" aria-hidden="true"></div>
+        <div class="burst b3 silver" aria-hidden="true"></div>
         <div class="title-row">
           <h1>Virtual Bar</h1>
           <div class="year-badge" aria-hidden="true"><span class="spark">✦</span> 2027 <span class="spark">✦</span></div>
@@ -603,17 +567,10 @@
 
       <h2>The Cabinet</h2>
       <div id="cabinet"></div>
-
-      <footer>
-        <p>Marks you make here are kept on this device only.</p>
-        <button type="button" id="reset-btn">Reset tonight's marks</button>
-      </footer>
     </div>
 
     <script>
       (function () {
-        var CAB_KEY = "bar-display-cabinet-v1";
-
         var CABINET = [
           { group: "Base Spirits", items: [
             ["Tanqueray", "London Dry Gin"],
@@ -673,21 +630,7 @@
           ]}
         ];
 
-        var STATUS_NAMES = ["Stocked", "Low", "Finished"];
-
-        function load(key) {
-          try {
-            var raw = localStorage.getItem(key);
-            return raw ? JSON.parse(raw) : null;
-          } catch (e) { return null; }
-        }
-        function save(key, value) {
-          try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
-        }
-
-        var cabState = load(CAB_KEY) || {};
-
-        /* ----- Menu index cards (expand/collapse, not persisted) ----- */
+        /* ----- Menu index cards (expand/collapse) ----- */
         var cards = document.querySelectorAll(".rcard");
         Array.prototype.forEach.call(cards, function (card) {
           var head = card.querySelector(".rcard-head");
@@ -700,9 +643,8 @@
           });
         });
 
-        /* ----- Cabinet ----- */
+        /* ----- Cabinet (plain list) ----- */
         var cabinetEl = document.getElementById("cabinet");
-        var bottleButtons = [];
         CABINET.forEach(function (section) {
           var heading = document.createElement("h3");
           heading.className = "group";
@@ -711,59 +653,22 @@
           var list = document.createElement("div");
           list.className = "bottle-list";
           section.items.forEach(function (pair) {
-            var name = pair[0], note = pair[1];
-            var status = (name in cabState) ? cabState[name] : 0;
-            if (status < 0 || status > 2) status = 0;
-            var btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "bottle";
-            btn.dataset.status = String(status);
-            btn.dataset.name = name;
+            var row = document.createElement("div");
+            row.className = "bottle";
             var textEl = document.createElement("span");
             textEl.className = "btext";
             var nameEl = document.createElement("span");
             nameEl.className = "bname";
-            nameEl.textContent = name;
+            nameEl.textContent = pair[0];
             var noteEl = document.createElement("span");
             noteEl.className = "bnote";
-            noteEl.textContent = note;
+            noteEl.textContent = pair[1];
             textEl.appendChild(nameEl);
             textEl.appendChild(noteEl);
-            var statusEl = document.createElement("span");
-            statusEl.className = "bstatus";
-            var dot = document.createElement("span");
-            dot.className = "dot";
-            dot.setAttribute("aria-hidden", "true");
-            var statusText = document.createElement("span");
-            statusText.textContent = STATUS_NAMES[status];
-            statusEl.appendChild(dot);
-            statusEl.appendChild(statusText);
-            btn.appendChild(textEl);
-            btn.appendChild(statusEl);
-            btn.setAttribute("aria-label", name + " — " + STATUS_NAMES[status] + ". Tap to change.");
-            btn.addEventListener("click", function () {
-              var next = (parseInt(btn.dataset.status, 10) + 1) % 3;
-              btn.dataset.status = String(next);
-              statusText.textContent = STATUS_NAMES[next];
-              btn.setAttribute("aria-label", name + " — " + STATUS_NAMES[next] + ". Tap to change.");
-              cabState[name] = next;
-              save(CAB_KEY, cabState);
-            });
-            bottleButtons.push(btn);
-            list.appendChild(btn);
+            row.appendChild(textEl);
+            list.appendChild(row);
           });
           cabinetEl.appendChild(list);
-        });
-
-        /* ----- Reset (bottle statuses only) ----- */
-        document.getElementById("reset-btn").addEventListener("click", function () {
-          try { localStorage.removeItem(CAB_KEY); } catch (e) {}
-          cabState = {};
-          bottleButtons.forEach(function (btn) {
-            btn.dataset.status = "0";
-            btn.querySelector(".bstatus span:last-child").textContent = "Stocked";
-            btn.setAttribute("aria-label", btn.dataset.name + " — Stocked. Tap to change.");
-          });
         });
       })();
     </script>
