@@ -131,7 +131,12 @@
         inset: 0;
         background: radial-gradient(circle, rgba(247, 224, 142, 0.85) 0 3px, transparent 4px);
       }
-      .burst.b1 { width: 130px; height: 130px; top: -30px; right: 4%; opacity: 0.75; }
+      /* b1 sits lower than the other bursts on purpose: at top:-30px its
+         feathered mask edge lay directly behind the fixed food tab in the
+         top-right corner, and the soft gold haze read as a blur over the
+         tab in full-screen mode. Top:84px keeps it in the masthead's right
+         side, clear of the tab's footprint (top ~70px). */
+      .burst.b1 { width: 130px; height: 130px; top: 84px; right: 4%; opacity: 0.75; }
       .burst.b2 { width: 80px; height: 80px; top: 64px; right: 22%; opacity: 0.5; transform: rotate(18deg); }
       .burst.b3 { width: 62px; height: 62px; top: -12px; left: 34%; opacity: 0.4; transform: rotate(-12deg); }
       .burst.b4 { width: 96px; height: 96px; top: 40px; left: 3%; opacity: 0.55; transform: rotate(10deg); }
@@ -156,6 +161,12 @@
         background-repeat: repeat-x;
         -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 92%);
         mask-image: linear-gradient(to bottom, #000 0%, transparent 92%);
+        /* Notch cut out of the top-right corner (the fixed food tab's
+           footprint, ~280px wide × ~70px tall in viewport terms): no
+           confetti dots render behind the tab, so nothing soft sits under
+           it. The rest of the masthead keeps its confetti untouched. */
+        -webkit-clip-path: polygon(0 0, calc(100% - 252px) 0, calc(100% - 252px) 46px, 100% 46px, 100% 100%, 0 100%);
+        clip-path: polygon(0 0, calc(100% - 252px) 0, calc(100% - 252px) 46px, 100% 46px, 100% 100%, 0 100%);
       }
       .mh-ic { position: absolute; pointer-events: none; opacity: 0.9; animation: bob 4.6s ease-in-out infinite; }
       .mh-ic .ic { width: 100%; height: 100%; }
@@ -922,7 +933,10 @@
       /* ---------- Food pull-down tab & panel ---------- */
       .food-tab {
         position: fixed;
-        top: 0;
+        /* Same safe-area treatment as the test badge: in standalone
+           full-screen mode the tab clears the iPad's top edge zone
+           instead of sitting flush against it. */
+        top: env(safe-area-inset-top, 0px);
         right: max(20px, env(safe-area-inset-right, 0px));
         z-index: 90;
         display: inline-flex;
@@ -940,7 +954,7 @@
         padding: 13px 20px 15px;
         min-height: 50px;
         cursor: pointer;
-        box-shadow: 0 6px 20px rgba(226, 164, 88, 0.45);
+        box-shadow: 0 5px 12px rgba(226, 164, 88, 0.4);
         animation: tabPulse 2.2s ease-in-out infinite;
         -webkit-tap-highlight-color: transparent;
       }
@@ -954,9 +968,13 @@
         margin-top: -3px;
       }
       .food-tab[aria-expanded="true"] .tab-chev { transform: rotate(225deg); margin-top: 3px; }
+      /* The pulse stays clearly visible but tight and crisp: shadow blur
+         is capped at 12px and a gentle brightness lift carries the beat.
+         The old 30px halo read as a blur/haze over the tab, especially
+         against the iPad's top edge in full-screen mode. */
       @keyframes tabPulse {
-        0%, 100% { box-shadow: 0 6px 16px rgba(226, 164, 88, 0.35), 0 0 0 rgba(247, 224, 142, 0); }
-        50% { box-shadow: 0 6px 26px rgba(226, 164, 88, 0.8), 0 0 30px rgba(247, 224, 142, 0.6); }
+        0%, 100% { box-shadow: 0 4px 10px rgba(226, 164, 88, 0.4), 0 0 6px rgba(247, 224, 142, 0.2); filter: brightness(1); }
+        50% { box-shadow: 0 6px 12px rgba(226, 164, 88, 0.65), 0 0 12px rgba(247, 224, 142, 0.5); filter: brightness(1.1); }
       }
       .food-backdrop {
         position: fixed;
@@ -970,7 +988,11 @@
       .food-backdrop.open { opacity: 1; pointer-events: auto; }
       .food-panel {
         position: fixed;
-        top: 0;
+        /* Safe-area offset like the test badge/panel, so the open panel
+           also clears the top edge zone in standalone full-screen mode;
+           the closed-state slide below subtracts the same inset so the
+           panel still hides completely. */
+        top: env(safe-area-inset-top, 0px);
         right: 0;
         z-index: 95;
         width: min(430px, 94vw);
@@ -985,7 +1007,7 @@
           inset 0 0 0 4px rgba(226, 164, 88, 0.45),
           0 30px 60px rgba(0, 0, 0, 0.7);
         padding: 20px 24px calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-        transform: translateY(-106%);
+        transform: translateY(calc(-106% - env(safe-area-inset-top, 0px)));
         transition: transform 0.45s cubic-bezier(0.22, 0.9, 0.3, 1);
       }
       .food-panel.open { transform: translateY(0); }
