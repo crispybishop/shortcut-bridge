@@ -270,6 +270,44 @@
         50% { box-shadow: 0 14px 38px rgba(226, 164, 88, 0.7), 0 0 46px rgba(247, 224, 142, 0.6); }
       }
 
+      /* ---------- Bartender's Choice randomizer ---------- */
+      .choice-zone { position: relative; margin-top: 24px; }
+      .choice-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.5rem, 3.6vw, 2.3rem);
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        line-height: 1.15;
+        color: var(--gold-bright);
+        background: linear-gradient(160deg, #1d1d29 0%, #0c0c13 100%);
+        border: 2px solid var(--gold);
+        border-radius: 999px;
+        padding: 19px 50px;
+        min-height: 80px;
+        max-width: 94%;
+        cursor: pointer;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 24px rgba(232, 196, 118, 0.35), inset 0 0 20px rgba(232, 196, 118, 0.12);
+        animation: choiceGlow 2.6s ease-in-out infinite;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .choice-btn .ic { width: 36px; height: 36px; flex: 0 0 auto; color: var(--gold); }
+      .choice-btn:active { transform: scale(0.97); }
+      @keyframes choiceGlow {
+        0%, 100% { box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 20px rgba(232, 196, 118, 0.3), inset 0 0 20px rgba(232, 196, 118, 0.1); }
+        50% { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 46px rgba(232, 196, 118, 0.6), inset 0 0 26px rgba(232, 196, 118, 0.2); }
+      }
+      .choice-btn.rolling .ic { animation: diceRoll 0.55s ease; }
+      @keyframes diceRoll {
+        0% { transform: rotate(0deg) scale(1); }
+        35% { transform: rotate(-24deg) scale(1.25); }
+        70% { transform: rotate(16deg) scale(1.1); }
+        100% { transform: rotate(0deg) scale(1); }
+      }
+
       /* ---------- Full-page celebration (Cheers explosion) ---------- */
       .celebration-flash {
         position: fixed;
@@ -625,6 +663,17 @@
         0% { background-position: 130% 0; }
         100% { background-position: -130% 0; }
       }
+      /* Bartender's Choice spotlight: a pulsing gold ring on the picked card
+         so the eye finds it fast; plays alongside the normal open pop. */
+      .card-slot.open .rcard.spotlight {
+        animation: cardPop 0.68s cubic-bezier(0.22, 1.35, 0.36, 1), spotlightRing 2.6s ease-in-out 1 both;
+      }
+      @keyframes spotlightRing {
+        0% { box-shadow: 0 26px 48px rgba(0, 0, 0, 0.65), 0 0 0 3px rgba(247, 224, 142, 0.95), 0 0 46px rgba(232, 196, 118, 0.8); }
+        30% { box-shadow: 0 26px 48px rgba(0, 0, 0, 0.65), 0 0 0 7px rgba(247, 224, 142, 0.5), 0 0 78px rgba(232, 196, 118, 1); }
+        55% { box-shadow: 0 26px 48px rgba(0, 0, 0, 0.65), 0 0 0 4px rgba(247, 224, 142, 0.85), 0 0 58px rgba(232, 196, 118, 0.9); }
+        100% { box-shadow: 0 26px 48px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(232, 196, 118, 0.45), 0 0 26px rgba(232, 196, 118, 0.38); }
+      }
 
       .rcard {
         position: relative;
@@ -780,6 +829,76 @@
       .rcard-body .serve p { margin: 3px 0; }
       .rcard-body .serve .lbl { color: var(--ink-faint); font-weight: 700; }
 
+      /* ---------- Zero-Proof Sippers (static list card) ---------- */
+      /* Same champagne index-card stock as the recipe cards, sized to fill
+         the space under the shorter Festive column. Not a fan card: it never
+         expands or collapses. */
+      .zp-slot { position: relative; margin-top: 36px; }
+      .zp-slot::before,
+      .zp-slot::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 7px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      }
+      .zp-slot::before { background: var(--paper-silver); transform: rotate(1.15deg) translate(2px, 2px); }
+      .zp-slot::after { background: var(--paper-deep); transform: rotate(-0.85deg) translate(-2px, 1px); }
+      .zp-card {
+        position: relative;
+        z-index: 1;
+        transform: rotate(-0.35deg);
+        background: linear-gradient(to bottom, var(--paper-hi), var(--paper) 55%, var(--paper-deep));
+        border: 1px solid #d8bd7f;
+        border-radius: 7px;
+        box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+        color: var(--ink);
+        overflow: hidden;
+      }
+      .zp-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 20px 12px;
+        background: linear-gradient(to bottom, #fdf8e2, var(--paper-hi));
+        border-bottom: 2px solid var(--rule-red);
+      }
+      .zp-head .zp-ic { display: inline-flex; color: var(--ink-amber); opacity: 0.9; }
+      .zp-head .zp-ic .ic { width: 21px; height: 21px; }
+      .zp-title {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.42rem;
+        font-weight: 600;
+        line-height: 1.2;
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .zp-badge {
+        flex: 0 0 auto;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #2a1c07;
+        background: linear-gradient(120deg, var(--gold-bright) 0%, var(--gold) 60%, var(--amber) 100%);
+        border: 1px solid #8a6a25;
+        border-radius: 999px;
+        padding: 4px 12px;
+        box-shadow: 0 3px 9px rgba(0, 0, 0, 0.3), 0 0 12px rgba(232, 196, 118, 0.5);
+      }
+      .zp-list {
+        list-style: none;
+        margin: 0;
+        padding: 12px 22px 18px;
+        background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 30px, var(--rule) 30px, var(--rule) 31px);
+        background-position: 0 12px;
+      }
+      .zp-list li { padding: 6px 0; font-size: 1.03rem; line-height: 1.4; }
+      .zp-list .zp-name { font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size: 1.08rem; }
+      .zp-list .zp-build { color: var(--ink-dim); }
+      .zp-list .zp-build::before { content: " — "; color: var(--ink-faint); }
+
       /* ---------- The Cabinet (compact) ---------- */
       .bottle-list {
         display: grid;
@@ -851,12 +970,20 @@
         .frame .f-tr, .frame .f-br { right: 26px; }
         .cheers-btn { font-size: 2rem; padding: 18px 38px; min-height: 86px; gap: 13px; }
         .cheers-btn .ic { width: 36px; height: 36px; }
+        .choice-btn { font-size: 1.35rem; padding: 15px 30px; min-height: 68px; gap: 11px; }
+        .choice-btn .ic { width: 28px; height: 28px; }
+        .zp-slot { margin-top: 28px; }
+        .zp-head { padding: 12px 14px 10px; gap: 8px; }
+        .zp-title { font-size: 1.16rem; }
+        .zp-badge { font-size: 0.68rem; padding: 3px 9px; }
+        .zp-list { padding: 10px 16px 16px; }
+        .zp-list li { font-size: 0.98rem; }
         .celebration-banner, .celebration-blur { white-space: normal; }
       }
       @media (prefers-reduced-motion: reduce) {
         .rcard-chev { transition: none; }
         .mh-ic, .countdown, .twinkles span, .card-slot.open .rcard, .card-slot.open .rcard::after, .rcard.closing,
-        .foot .garland > span, .frame .fic, .food-tab, .cheers-btn, .cheers-btn.clinking .ic,
+        .foot .garland > span, .frame .fic, .food-tab, .cheers-btn, .cheers-btn.clinking .ic, .choice-btn, .choice-btn.rolling .ic,
         .celebration-flash.play, .celebration-blur.play, .celebration-banner.play,
         body.celebrating .mh-ic, body.celebrating .frame .fic, body.celebrating .masthead .flourish .fic,
         body.celebrating .foot .garland > span, body.celebrating h2 .h2-ic, body.celebrating .rcard { animation: none; }
@@ -949,6 +1076,18 @@
             <path d="M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>
           </g>
         </symbol>
+        <symbol id="i-dice" viewBox="0 0 24 24">
+          <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4.5"/>
+          </g>
+          <g fill="currentColor">
+            <circle cx="8.2" cy="8.2" r="1.7"/>
+            <circle cx="15.8" cy="8.2" r="1.7"/>
+            <circle cx="12" cy="12" r="1.7"/>
+            <circle cx="8.2" cy="15.8" r="1.7"/>
+            <circle cx="15.8" cy="15.8" r="1.7"/>
+          </g>
+        </symbol>
         <symbol id="i-confetti" viewBox="0 0 24 24">
           <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4.5 3.5c3 2 3 5 0 7s-3 5 0 7"/>
@@ -1013,6 +1152,9 @@
             <span class="cp-spark ic-bright"><svg class="ic"><use href="#i-spark"></use></svg></span>
           </div>
           <button type="button" class="cheers-btn" id="cheersBtn"><svg class="ic" aria-hidden="true"><use href="#i-glasses"></use></svg> Cheers!</button>
+        </div>
+        <div class="choice-zone">
+          <button type="button" class="choice-btn" id="choiceBtn"><svg class="ic" aria-hidden="true"><use href="#i-dice"></use></svg> Bartender's Choice — Surprise Me!</button>
         </div>
         <div class="flourish" aria-hidden="true">
           <span class="fic fl ic-silver"><svg class="ic"><use href="#i-confetti"></use></svg></span>
@@ -2214,6 +2356,22 @@
           </article>
         </div>
           </div>
+          <div class="zp-slot">
+            <article class="zp-card" aria-label="Zero-proof sippers">
+              <div class="zp-head">
+                <span class="zp-ic" aria-hidden="true"><svg class="ic"><use href="#i-coupe"></use></svg></span>
+                <h3 class="zp-title">Zero-Proof Sippers</h3>
+                <span class="zp-badge">Zero-Proof</span>
+              </div>
+              <ul class="zp-list">
+                <li><span class="zp-name">Passion Sparkler</span><span class="zp-build">passion fruit juice + soda water over ice, lime wedge</span></li>
+                <li><span class="zp-name">Ginger Snap</span><span class="zp-build">ginger beer over ice, lime, Tajín rim</span></li>
+                <li><span class="zp-name">Sunset Fizz</span><span class="zp-build">San Pellegrino + a splash of grenadine, lemon twist</span></li>
+                <li><span class="zp-name">Island Cooler</span><span class="zp-build">coconut water + orgeat + lime over ice</span></li>
+                <li><span class="zp-name">Iced Velvet</span><span class="zp-build">coffee + cream + simple syrup over ice</span></li>
+              </ul>
+            </article>
+          </div>
         </section>
       </div>
 
@@ -2335,6 +2493,36 @@
             card.classList.add("closing");
           }
         }
+        /* Open one card in place (closing every other, per the fan's
+           one-open-at-a-time rule) with the usual sparkle bursts. Shared by
+           the card tap handler and the Bartender's Choice randomizer.
+           Never scrolls and never moves focus. */
+        function openCard(card) {
+          /* First interaction ends the featured card's load state, so its
+             open/close animations behave like every other card from then on. */
+          var preOpen = document.querySelector(".card-slot.pre-open");
+          if (preOpen) preOpen.classList.remove("pre-open");
+          Array.prototype.forEach.call(cards, function (other) {
+            if (other !== card) setCard(other, false);
+          });
+          if (card.classList.contains("open")) {
+            /* Already open: restart the springy pop in place without
+               collapsing the card first. */
+            card.classList.remove("open");
+            card.parentNode.classList.remove("open");
+            void card.offsetWidth;
+            card.classList.add("open");
+            card.parentNode.classList.add("open");
+          } else {
+            setCard(card, true);
+          }
+          if (!reduceMotion) {
+            var r = card.getBoundingClientRect();
+            burst(r.left + r.width * 0.14, r.top + 16, 13);
+            burst(r.left + r.width * 0.86, r.top + 16, 13);
+            burst(r.left + r.width / 2, r.top + r.height * 0.35, 16);
+          }
+        }
         Array.prototype.forEach.call(cards, function (card) {
           var head = card.querySelector(".rcard-head");
           card.addEventListener("animationend", function (e) {
@@ -2345,19 +2533,12 @@
                and no focus jump — the card expands in place and the scroll
                offset stays exactly where it was. */
             var willOpen = head.getAttribute("aria-expanded") !== "true";
-            /* First tap anywhere ends the featured card's load state, so its
-               open/close animations behave like every other card from then on. */
-            var preOpen = document.querySelector(".card-slot.pre-open");
-            if (preOpen) preOpen.classList.remove("pre-open");
-            Array.prototype.forEach.call(cards, function (other) {
-              if (other !== card) setCard(other, false);
-            });
-            setCard(card, willOpen);
-            if (willOpen && !reduceMotion) {
-              var r = card.getBoundingClientRect();
-              burst(r.left + r.width * 0.14, r.top + 16, 13);
-              burst(r.left + r.width * 0.86, r.top + 16, 13);
-              burst(r.left + r.width / 2, r.top + r.height * 0.35, 16);
+            if (willOpen) {
+              openCard(card);
+            } else {
+              var preOpen = document.querySelector(".card-slot.pre-open");
+              if (preOpen) preOpen.classList.remove("pre-open");
+              setCard(card, false);
             }
           });
         });
@@ -2545,6 +2726,33 @@
           /* Settle back to normal; every overlay is pointer-events:none, so
              nothing ever blocks taps, during or after the celebration. */
           celebrationTimers.push(setTimeout(endCelebration, 3300));
+        });
+
+        /* ----- Bartender's Choice — random drink randomizer ----- */
+        var choiceBtn = document.getElementById("choiceBtn");
+        var spotlightTimer = null;
+        choiceBtn.addEventListener("click", function () {
+          /* Pick from all 48 cards across both columns (the featured
+             signature card included) and pop it open in place. The page
+             never scrolls and no other card is disturbed beyond the fan's
+             normal one-open-at-a-time behavior. */
+          var pick = cards[(Math.random() * cards.length) | 0];
+          openCard(pick);
+          choiceBtn.classList.remove("rolling");
+          void choiceBtn.offsetWidth;
+          choiceBtn.classList.add("rolling");
+          if (spotlightTimer) clearTimeout(spotlightTimer);
+          Array.prototype.forEach.call(cards, function (other) {
+            if (other !== pick) other.classList.remove("spotlight");
+          });
+          if (!reduceMotion) {
+            var r = pick.getBoundingClientRect();
+            confettiBurst(r.left + r.width / 2, r.top + r.height / 2);
+            pick.classList.remove("spotlight");
+            void pick.offsetWidth;
+            pick.classList.add("spotlight");
+            spotlightTimer = setTimeout(function () { pick.classList.remove("spotlight"); }, 2700);
+          }
         });
 
         /* ----- Food pull-down panel ----- */
