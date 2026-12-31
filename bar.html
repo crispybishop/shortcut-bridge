@@ -1118,9 +1118,14 @@
       .card-slot.sig-slot::after { display: none; }
       .card-slot.sig-slot .rcard { transform: none; }
       .card-slot.sig-slot.open { z-index: 60; }
-      /* The featured card starts expanded on load; suppress the pop until
-         the first tap so it doesn't animate on page load. */
-      .card-slot.pre-open .rcard { animation: none; }
+      /* The featured card is permanently expanded — it never opens or
+         closes, so it never plays the open pop. This must be a permanent
+         rule, not a load-state class: removing such a class on the first
+         tap changed the card's computed animation from none to cardPop,
+         which restarted the pop on the already-open card. */
+      .card-slot.sig-slot .rcard { animation: none; }
+      /* …but the Cheers celebration still wiggles it like every other card. */
+      body.celebrating .card-slot.sig-slot .rcard { animation: cardWiggle 0.5s ease-in-out infinite; }
       .rcard.featured {
         overflow: visible;
         border: 2px solid var(--amber-deep);
@@ -1613,7 +1618,7 @@
             <div class="menu-cols">
         <section class="menu-col">
           <h2><span class="h2-ic ic-gold" aria-hidden="true"><svg class="ic"><use href="#i-glasses"></use></svg></span> Classics <span class="h2-ic ic-silver" aria-hidden="true"><svg class="ic"><use href="#i-coupe"></use></svg></span></h2>
-          <div class="card-slot sig-slot open pre-open">
+          <div class="card-slot sig-slot open">
             <article class="rcard signature featured open">
               <span class="sig-ribbon">★ Signature</span>
               <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="true">
@@ -2965,10 +2970,6 @@
             }
             return;
           }
-          /* First interaction ends the featured card's load state, so its
-             open/close animations behave like every other card from then on. */
-          var preOpen = document.querySelector(".card-slot.pre-open");
-          if (preOpen) preOpen.classList.remove("pre-open");
           Array.prototype.forEach.call(cards, function (other) {
             if (other !== card && !isSignature(other)) setCard(other, false);
           });
@@ -3009,8 +3010,6 @@
             if (willOpen) {
               openCard(card);
             } else {
-              var preOpen = document.querySelector(".card-slot.pre-open");
-              if (preOpen) preOpen.classList.remove("pre-open");
               setCard(card, false);
             }
           });
