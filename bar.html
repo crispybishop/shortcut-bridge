@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#060609" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="icon" href="data:," />
     <title>Bar Display</title>
     <style>
@@ -52,7 +52,7 @@
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         font-size: 17px;
         line-height: 1.45;
-        padding: 20px 16px calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        padding: calc(env(safe-area-inset-top, 0px) + 56px) 16px calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         overflow-anchor: none;
       }
       /* The frame wraps the whole page: the visible page ends at this border. */
@@ -846,7 +846,7 @@
       /* ---------- Countdown test badge & panel (Chris only, kept subtle) ---------- */
       .test-badge {
         position: fixed;
-        top: calc(8px + env(safe-area-inset-top, 0px));
+        top: calc(8px + env(safe-area-inset-top, 0px) + 56px);
         left: max(8px, env(safe-area-inset-left, 0px));
         z-index: 120;
         width: 30px;
@@ -867,7 +867,7 @@
       .test-badge:active { opacity: 1; }
       .test-panel {
         position: fixed;
-        top: calc(46px + env(safe-area-inset-top, 0px));
+        top: calc(46px + env(safe-area-inset-top, 0px) + 56px);
         left: max(8px, env(safe-area-inset-left, 0px));
         z-index: 120;
         width: 232px;
@@ -940,7 +940,7 @@
         /* Same safe-area treatment as the test badge: in standalone
            full-screen mode the tab clears the iPad's top edge zone
            instead of sitting flush against it. */
-        top: env(safe-area-inset-top, 0px);
+        top: calc(env(safe-area-inset-top, 0px) + 56px);
         right: max(20px, env(safe-area-inset-right, 0px));
         z-index: 90;
         display: inline-flex;
@@ -990,7 +990,7 @@
            also clears the top edge zone in standalone full-screen mode;
            the closed-state slide below subtracts the same inset so the
            panel still hides completely. */
-        top: env(safe-area-inset-top, 0px);
+        top: calc(env(safe-area-inset-top, 0px) + 56px);
         right: 0;
         z-index: 95;
         width: min(430px, 94vw);
@@ -1005,7 +1005,7 @@
           inset 0 0 0 4px rgba(226, 164, 88, 0.45),
           0 30px 60px rgba(0, 0, 0, 0.7);
         padding: 20px 24px calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-        transform: translateY(calc(-106% - env(safe-area-inset-top, 0px)));
+        transform: translateY(calc(-106% - env(safe-area-inset-top, 0px) - 56px));
         transition: transform 0.45s cubic-bezier(0.22, 0.9, 0.3, 1);
       }
       .food-panel.open { transform: translateY(0); }
