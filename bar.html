@@ -665,7 +665,7 @@
       @keyframes clinkR { 0% { transform: rotate(0deg) translateX(0); } 35% { transform: rotate(-17deg) translateX(-13px); } 55% { transform: rotate(-12deg) translateX(-10px); } 100% { transform: rotate(0deg) translateX(0); } }
       @keyframes clinkSpark { 0% { opacity: 0; transform: scale(0.4); } 40% { opacity: 1; transform: scale(1.25); } 100% { opacity: 0; transform: scale(1.4); } }
 
-      /* ---------- Big-time takeover (20-second giant countdown) ---------- */
+      /* ---------- Big-time takeover (15-second giant countdown) ---------- */
       .bigtime-overlay {
         position: fixed;
         inset: 0;
@@ -707,7 +707,10 @@
         text-shadow: 0 0 46px rgba(226, 164, 88, 0.55), 0 0 130px rgba(226, 164, 88, 0.3);
       }
       .bigtime-overlay.open .bigtime-time { animation: bigTimeIn 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) 1 both; }
-      .bigtime-overlay.closing .bigtime-time { animation: bigTimeOut 0.38s ease-in 1 both; }
+      /* Closing is a slow, graceful fade: the whole dimmed overlay eases
+         back down into the page over ~1.1s instead of cutting away. */
+      .bigtime-overlay.closing { transition: opacity 1.1s ease; opacity: 0; }
+      .bigtime-overlay.closing .bigtime-time { animation: bigTimeOut 1.1s ease 1 both; }
       @keyframes bigTimeIn {
         0% { transform: scale(0.25); opacity: 0; }
         60% { transform: scale(1.07); opacity: 1; }
@@ -715,7 +718,7 @@
       }
       @keyframes bigTimeOut {
         0% { transform: scale(1); opacity: 1; }
-        100% { transform: scale(0.82); opacity: 0; }
+        100% { transform: scale(0.96); opacity: 0; }
       }
       .bigtime-hint {
         font-size: 0.78rem;
@@ -3225,7 +3228,7 @@
             burst(w * 0.22, h * 0.42, 36);
             burst(w * 0.78, h * 0.42, 36);
           }
-          bigTimeTimer = setTimeout(hideBigTime, 20000);
+          bigTimeTimer = setTimeout(hideBigTime, 15000);
         }
         function hideBigTime() {
           if (!bigTimeOpen) return;
@@ -3243,7 +3246,7 @@
               bigTimeOverlay.hidden = true;
               bigTimeOverlay.classList.remove("closing");
               bigTimeHideTimer = null;
-            }, 380);
+            }, 1100);
           }
           if (cdPendingStep !== null) { cdSetStep(cdPendingStep); cdPendingStep = null; }
           else if (wasLive) cdRatchet();
