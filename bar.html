@@ -227,12 +227,56 @@
         margin-bottom: 5px;
       }
       .countdown .cd-time {
+        display: inline-flex;
+        align-items: center;
+        line-height: 1.12;
         font-size: clamp(1.5rem, 3.4vw, 2.3rem);
         font-weight: 700;
         letter-spacing: 0.1em;
         color: var(--gold-bright);
         font-variant-numeric: tabular-nums;
         text-shadow: 0 0 20px rgba(226, 164, 88, 0.4);
+        transition: font-size 0.8s ease;
+      }
+      /* Ratcheted base size: the masthead countdown holds its size steady,
+         then steps up once each time a big-time takeover ends, reaching its
+         biggest step after the last (11:45 PM) takeover. The step lives on
+         the <p> as data-step, set by the countdown engine. */
+      .countdown[data-step="1"] .cd-time { font-size: clamp(1.65rem, 3.8vw, 2.55rem); }
+      .countdown[data-step="2"] .cd-time { font-size: clamp(1.8rem, 4.3vw, 2.85rem); }
+      .countdown[data-step="3"] .cd-time { font-size: clamp(2rem, 4.9vw, 3.2rem); }
+      .countdown[data-step="4"] .cd-time { font-size: clamp(2.2rem, 5.5vw, 3.6rem); }
+      .countdown[data-step="5"] .cd-time { font-size: clamp(2.45rem, 6.2vw, 4.05rem); }
+      .countdown[data-step="6"] .cd-time { font-size: clamp(2.7rem, 7vw, 4.55rem); }
+      .countdown[data-step="7"] .cd-time { font-size: clamp(3rem, 7.9vw, 5.1rem); }
+      .countdown[data-step="8"] .cd-time { font-size: clamp(3.35rem, 8.9vw, 5.75rem); }
+      /* Rolling digits (final hour): each minute/second digit lives in a
+         clipped cell; on change a fresh digit rolls down from the top,
+         split-flap style. Tick pops (final 15 minutes): the seconds group
+         punches larger on every second and the minutes group on every
+         minute rollover — pure transforms, so the layout never shifts. */
+      .cd-time .cd-group { display: inline-block; }
+      .cd-time .cd-sep { white-space: pre; }
+      .cd-d {
+        display: inline-block;
+        width: 0.62em;
+        height: 1em;
+        overflow: hidden;
+        vertical-align: top;
+      }
+      .cd-strip { display: block; will-change: transform; }
+      .cd-v { display: block; height: 1em; line-height: 1; text-align: center; }
+      .cd-group.pop-s { animation: cdPopS 0.45s ease-out 1; }
+      .cd-group.pop-m { animation: cdPopM 0.62s ease-out 1; }
+      @keyframes cdPopS {
+        0% { transform: scale(1); }
+        30% { transform: scale(1.45); }
+        100% { transform: scale(1); }
+      }
+      @keyframes cdPopM {
+        0% { transform: scale(1); }
+        30% { transform: scale(1.6); }
+        100% { transform: scale(1); }
       }
       @keyframes cdPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.78; } }
       .cheers-zone { position: relative; margin-top: 30px; }
@@ -320,7 +364,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 18px;
+        padding: 4vh 3vw;
       }
       .choice-overlay[hidden] { display: none; }
       .choice-backdrop {
@@ -335,7 +379,11 @@
       .choice-overlay.open .choice-backdrop { opacity: 1; }
       .choice-frame {
         position: relative;
-        width: min(600px, 94vw);
+        width: 100%;
+        height: 100%;
+        max-width: 1560px;
+        display: flex;
+        flex-direction: column;
         background: linear-gradient(165deg, #1b1b28 0%, #0b0b12 70%);
         border: 3px solid var(--gold);
         border-radius: 18px;
@@ -345,7 +393,7 @@
           inset 0 0 34px rgba(232, 196, 118, 0.14),
           0 0 64px rgba(232, 196, 118, 0.5),
           0 34px 80px rgba(0, 0, 0, 0.75);
-        padding: 34px 22px 22px;
+        padding: 44px 34px 28px;
       }
       .choice-overlay.open .choice-frame { animation: choicePop 0.6s cubic-bezier(0.22, 1.35, 0.36, 1) 1 both; }
       .choice-overlay.closing .choice-frame { animation: choiceSettle 0.3s ease-in 1 both; }
@@ -438,13 +486,32 @@
       }
       .choice-close:active { transform: scale(0.92); }
       .choice-mount {
-        max-height: calc(88vh - 66px);
+        flex: 1 1 auto;
+        min-height: 0;
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
+        display: flex;
+        flex-direction: column;
       }
       .choice-mount .rcard { box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55), 0 0 30px rgba(232, 196, 118, 0.35); }
       .choice-mount .rcard-head { cursor: default; padding-right: 64px; }
       .choice-mount .rcard.featured .rcard-head { padding-right: 64px; }
+      /* The presentation card fills the near-full-screen frame, and its
+         recipe content scales up to suit: bigger name, roomier head and
+         body, larger ingredient and method text. Auto margins center the
+         card vertically when the recipe is shorter than the frame. */
+      .choice-mount .rcard { margin: auto 0; width: 100%; }
+      .choice-mount .rcard-head { padding: 30px 44px 40px; min-height: 92px; }
+      .choice-mount .rcard.featured .rcard-head { padding: 34px 44px 44px; }
+      .choice-mount .rcard-name { font-size: clamp(1.95rem, 4.4vw, 3rem); }
+      .choice-mount .rcard.featured .rcard-name { font-size: clamp(2.3rem, 5.2vw, 3.6rem); }
+      .choice-mount .rcard-base { font-size: clamp(0.95rem, 1.7vw, 1.2rem); margin-top: 12px; }
+      .choice-mount .rcard-ic .ic { width: 34px; height: 34px; }
+      .choice-mount .rcard-body { padding: 28px 44px 38px; }
+      .choice-mount .rcard-body .tagline { font-size: clamp(1.15rem, 2.2vw, 1.45rem); margin-bottom: 14px; }
+      .choice-mount .rcard-body .pill { font-size: clamp(1rem, 1.8vw, 1.25rem); padding: 6px 16px; }
+      .choice-mount .rcard-body .ingredients li { font-size: clamp(1.25rem, 2.5vw, 1.65rem); padding: 9px 0; }
+      .choice-mount .rcard-body .serve { font-size: clamp(1.15rem, 2.2vw, 1.45rem); margin-top: 22px; line-height: 1.55; }
 
       /* ---------- Full-page celebration (Cheers explosion) ---------- */
       .celebration-flash {
@@ -570,6 +637,201 @@
       @keyframes clinkL { 0% { transform: rotate(0deg) translateX(0); } 35% { transform: rotate(17deg) translateX(13px); } 55% { transform: rotate(12deg) translateX(10px); } 100% { transform: rotate(0deg) translateX(0); } }
       @keyframes clinkR { 0% { transform: rotate(0deg) translateX(0); } 35% { transform: rotate(-17deg) translateX(-13px); } 55% { transform: rotate(-12deg) translateX(-10px); } 100% { transform: rotate(0deg) translateX(0); } }
       @keyframes clinkSpark { 0% { opacity: 0; transform: scale(0.4); } 40% { opacity: 1; transform: scale(1.25); } 100% { opacity: 0; transform: scale(1.4); } }
+
+      /* ---------- Big-time takeover (20-second giant countdown) ---------- */
+      .bigtime-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 96;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        padding: 20px;
+        background: rgba(3, 3, 6, 0.85);
+        -webkit-backdrop-filter: blur(3px);
+        backdrop-filter: blur(3px);
+        opacity: 0;
+        transition: opacity 0.35s ease;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .bigtime-overlay[hidden] { display: none; }
+      .bigtime-overlay.open { opacity: 1; }
+      .bigtime-label {
+        font-size: clamp(0.85rem, 2.4vw, 1.3rem);
+        font-weight: 700;
+        letter-spacing: 0.34em;
+        text-transform: uppercase;
+        color: var(--silver);
+        text-align: center;
+      }
+      .bigtime-time {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(3rem, 13.5vw, 13rem);
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+        color: var(--gold-bright);
+        font-variant-numeric: tabular-nums;
+        text-shadow: 0 0 46px rgba(226, 164, 88, 0.55), 0 0 130px rgba(226, 164, 88, 0.3);
+      }
+      .bigtime-overlay.open .bigtime-time { animation: bigTimeIn 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) 1 both; }
+      .bigtime-overlay.closing .bigtime-time { animation: bigTimeOut 0.38s ease-in 1 both; }
+      @keyframes bigTimeIn {
+        0% { transform: scale(0.25); opacity: 0; }
+        60% { transform: scale(1.07); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+      @keyframes bigTimeOut {
+        0% { transform: scale(1); opacity: 1; }
+        100% { transform: scale(0.82); opacity: 0; }
+      }
+      .bigtime-hint {
+        font-size: 0.78rem;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: rgba(201, 204, 216, 0.48);
+      }
+
+      /* ---------- Midnight mega explosion ---------- */
+      /* Full-page New Year takeover. No auto-dismiss and no tap-anywhere
+         dismiss: only the gold "Keep the party going!" bar at the top
+         ends it. Fireworks and confetti loop on the canvas behind it. */
+      .mega-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 98;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(3, 3, 6, 0.88);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+      .mega-overlay[hidden] { display: none; }
+      .mega-overlay.open { opacity: 1; }
+      .mega-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 2;
+        border: none;
+        border-bottom: 2px solid #8a6a25;
+        background: linear-gradient(120deg, var(--gold-bright) 0%, var(--gold) 55%, var(--amber) 100%);
+        color: #2a1c07;
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 700;
+        font-size: clamp(1.15rem, 3.4vw, 1.7rem);
+        letter-spacing: 0.04em;
+        text-align: center;
+        padding: calc(15px + env(safe-area-inset-top, 0px)) 16px 15px;
+        cursor: pointer;
+        box-shadow: 0 10px 34px rgba(226, 164, 88, 0.5);
+        animation: megaBarPulse 1.6s ease-in-out infinite;
+        -webkit-tap-highlight-color: transparent;
+      }
+      @keyframes megaBarPulse {
+        0%, 100% { filter: brightness(1); }
+        50% { filter: brightness(1.14); }
+      }
+      .mega-center { text-align: center; padding: 96px 16px 30px; max-width: 96vw; }
+      .mega-cheers {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(3.2rem, 13vw, 11.5rem);
+        font-weight: 700;
+        line-height: 1.05;
+        background: linear-gradient(100deg, #b97c2e 0%, var(--gold-bright) 28%, var(--silver-bright) 52%, var(--silver) 70%, #c9902e 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 6px 30px rgba(226, 164, 88, 0.55)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.65));
+      }
+      .mega-overlay.open .mega-cheers { animation: megaCheersIn 0.8s cubic-bezier(0.22, 1.35, 0.36, 1) 1 both, megaCheersPulse 2.8s ease-in-out 0.85s infinite; }
+      @keyframes megaCheersIn {
+        0% { transform: scale(0.3) rotate(-2.5deg); opacity: 0; }
+        60% { transform: scale(1.09) rotate(0.8deg); opacity: 1; }
+        100% { transform: scale(1) rotate(0deg); opacity: 1; }
+      }
+      @keyframes megaCheersPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.035); }
+      }
+      .mega-sub {
+        margin-top: 22px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.25rem, 4.4vw, 2.6rem);
+        font-weight: 700;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--silver-bright);
+        text-shadow: 0 0 24px rgba(201, 204, 216, 0.5);
+      }
+
+      /* ---------- Countdown test badge & panel (Chris only, kept subtle) ---------- */
+      .test-badge {
+        position: fixed;
+        top: calc(8px + env(safe-area-inset-top, 0px));
+        left: max(8px, env(safe-area-inset-left, 0px));
+        z-index: 120;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 204, 216, 0.35);
+        background: rgba(16, 16, 23, 0.72);
+        color: var(--silver);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        cursor: pointer;
+        opacity: 0.45;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .test-badge .ic { width: 16px; height: 16px; }
+      .test-badge:active { opacity: 0.95; }
+      .test-panel {
+        position: fixed;
+        top: calc(46px + env(safe-area-inset-top, 0px));
+        left: max(8px, env(safe-area-inset-left, 0px));
+        z-index: 120;
+        width: 232px;
+        background: rgba(13, 13, 20, 0.97);
+        border: 1px solid rgba(201, 204, 216, 0.4);
+        border-radius: 12px;
+        padding: 10px;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+      }
+      .test-panel[hidden] { display: none; }
+      .test-panel-title {
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: var(--cream-faint);
+        margin: 2px 4px 8px;
+      }
+      .test-panel button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        font: inherit;
+        font-size: 0.92rem;
+        color: var(--cream);
+        background: #1a1a26;
+        border: 1px solid rgba(201, 204, 216, 0.25);
+        border-radius: 8px;
+        padding: 9px 12px;
+        margin-top: 6px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .test-panel button:active { background: #262633; border-color: var(--gold); }
 
       /* ---------- Twinkles & fireworks canvas ---------- */
       #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 80; }
@@ -1110,8 +1372,10 @@
         .cheers-btn .ic { width: 36px; height: 36px; }
         .choice-btn { font-size: 1.35rem; padding: 15px 30px; min-height: 68px; gap: 11px; }
         .choice-btn .ic { width: 28px; height: 28px; }
-        .choice-overlay { padding: 12px; }
-        .choice-frame { padding: 30px 14px 16px; }
+        .choice-overlay { padding: 2.5vh 3vw; }
+        .choice-frame { padding: 38px 16px 18px; }
+        .choice-mount .rcard-head, .choice-mount .rcard.featured .rcard-head { padding-left: 20px; padding-right: 56px; }
+        .choice-mount .rcard-body { padding: 20px 22px 26px; }
         .choice-ribbon { font-size: 0.98rem; padding: 7px 18px; }
         .choice-ribbon .ic { width: 17px; height: 17px; }
         .choice-close { width: 42px; height: 42px; top: 12px; right: 12px; font-size: 1.15rem; }
@@ -1132,6 +1396,10 @@
         body.celebrating .mh-ic, body.celebrating .frame .fic, body.celebrating .masthead .flourish .fic,
         body.celebrating .foot .garland > span, body.celebrating h2 .h2-ic, body.celebrating .rcard,
         .choice-overlay.open .choice-frame, .choice-overlay.closing .choice-frame, .choice-spark { animation: none; }
+        .cd-group.pop-s, .cd-group.pop-m,
+        .bigtime-overlay.open .bigtime-time, .bigtime-overlay.closing .bigtime-time,
+        .mega-overlay.open .mega-cheers, .mega-bar { animation: none; }
+        .bigtime-overlay, .mega-overlay { transition: none; }
         .food-panel, .food-backdrop, .food-tab .tab-chev, .choice-backdrop { transition: none; }
       }
     </style>
@@ -1281,6 +1549,26 @@
         <button type="button" class="choice-close" id="choiceClose" aria-label="Close Bartender's Choice pick">✕</button>
         <div class="choice-mount" id="choiceMount"></div>
       </div>
+    </div>
+    <div class="bigtime-overlay" id="bigTimeOverlay" hidden>
+      <div class="bigtime-label" id="bigTimeLabel">Countdown to midnight</div>
+      <div class="bigtime-time" id="bigTimeTime">-- : -- : --</div>
+      <div class="bigtime-hint" aria-hidden="true">tap anywhere to dismiss</div>
+    </div>
+    <div class="mega-overlay" id="megaOverlay" hidden>
+      <button type="button" class="mega-bar" id="megaBar">✦&ensp;Keep the party going!&ensp;✦</button>
+      <div class="mega-center">
+        <div class="mega-cheers">Cheers to 2027!</div>
+        <div class="mega-sub">Happy New Year!</div>
+      </div>
+    </div>
+    <button type="button" class="test-badge" id="testBadge" aria-label="Countdown test controls" aria-expanded="false" aria-controls="testPanel"><svg class="ic" aria-hidden="true"><use href="#i-clock"></use></svg></button>
+    <div class="test-panel" id="testPanel" hidden>
+      <div class="test-panel-title">Countdown tests</div>
+      <button type="button" id="testBigTime">Big-time explosion · 20s</button>
+      <button type="button" id="testMega">Midnight mega explosion</button>
+      <button type="button" id="testCountUp">Preview count-up</button>
+      <button type="button" id="testReset">Reset</button>
     </div>
     <div class="wrap">
       <div class="twinkles" id="twinkles" aria-hidden="true"></div>
@@ -2728,28 +3016,328 @@
           });
         });
 
-        /* ----- Countdown to midnight ----- */
+        /* ----- Countdown engine -----
+           Live countdown to midnight with scheduled big-time takeovers
+           (hourly, then every 30 min in the last 2 hours, then every
+           15 min in the last hour), a non-dismissible mega explosion at
+           midnight, and a count-up after midnight. The masthead base size
+           ratchets up one step each time a live takeover ends. In the
+           final hour the minute/second digits roll split-flap style; in
+           the final 15 minutes the seconds pop on every tick and the
+           minutes pop on every rollover. */
         var cdLabel = document.getElementById("cdLabel");
         var cdTime = document.getElementById("cdTime");
+        var cdEl = cdLabel ? cdLabel.parentNode : null;
         var cdTarget = new Date(2027, 0, 1, 0, 0, 0).getTime();
         function cdPad(n) { return (n < 10 ? "0" : "") + n; }
-        function cdTick() {
-          var diff = cdTarget - new Date().getTime();
-          if (diff <= 0) {
-            cdLabel.textContent = "It's 2027 —";
-            cdTime.textContent = "Happy New Year!";
-            return false;
-          }
-          var s = Math.floor(diff / 1000);
+        function cdFmt(ms) {
+          var s = Math.floor(Math.abs(ms) / 1000);
           var h = Math.floor(s / 3600);
           var m = Math.floor((s % 3600) / 60);
           var sec = s % 60;
-          cdTime.textContent = cdPad(h) + " : " + cdPad(m) + " : " + cdPad(sec);
-          return true;
+          return { str: cdPad(h) + " : " + cdPad(m) + " : " + cdPad(sec), h: cdPad(h), m: cdPad(m), s: cdPad(sec) };
         }
-        if (cdTime && cdTick()) {
-          var cdTimer = setInterval(function () { if (!cdTick()) clearInterval(cdTimer); }, 250);
+
+        /* Digit cells: HH : MM : SS, one clipped cell per digit so the
+           final-hour digits can roll. Hours never roll; minutes and
+           seconds roll only when the engine asks. */
+        var cdCells = { h: [], m: [], s: [] };
+        var cdGroups = {};
+        function cdMakeCell(parent, arr) {
+          var c = document.createElement("span");
+          c.className = "cd-d";
+          var strip = document.createElement("span");
+          strip.className = "cd-strip";
+          var v = document.createElement("span");
+          v.className = "cd-v";
+          v.textContent = "-";
+          strip.appendChild(v);
+          c.appendChild(strip);
+          parent.appendChild(c);
+          arr.push({ strip: strip, val: "-" });
         }
+        function cdBuildCells() {
+          if (!cdTime) return;
+          cdTime.innerHTML = "";
+          [["h", 2], ["m", 2], ["s", 2]].forEach(function (spec, gi) {
+            if (gi > 0) {
+              var sep = document.createElement("span");
+              sep.className = "cd-sep";
+              sep.textContent = " : ";
+              cdTime.appendChild(sep);
+            }
+            var g = document.createElement("span");
+            g.className = "cd-group";
+            cdTime.appendChild(g);
+            cdGroups[spec[0]] = g;
+            for (var i = 0; i < spec[1]; i++) cdMakeCell(g, cdCells[spec[0]]);
+          });
+        }
+        function cdSetDigit(d, ch, roll) {
+          if (d.val === ch) return;
+          var old = d.val;
+          d.val = ch;
+          if (!roll || old === "-") {
+            d.strip.style.transition = "none";
+            d.strip.style.transform = "";
+            d.strip.innerHTML = "";
+            var v = document.createElement("span");
+            v.className = "cd-v";
+            v.textContent = ch;
+            d.strip.appendChild(v);
+            return;
+          }
+          /* Roll down: new digit stacked above the old, strip starts
+             shifted up (old showing) and slides down to reveal the new. */
+          d.strip.innerHTML = "";
+          var vn = document.createElement("span");
+          vn.className = "cd-v";
+          vn.textContent = ch;
+          var vo = document.createElement("span");
+          vo.className = "cd-v";
+          vo.textContent = old;
+          d.strip.appendChild(vn);
+          d.strip.appendChild(vo);
+          d.strip.style.transition = "none";
+          d.strip.style.transform = "translateY(-1em)";
+          void d.strip.offsetWidth;
+          d.strip.style.transition = "transform 0.38s cubic-bezier(0.3, 0.7, 0.3, 1)";
+          d.strip.style.transform = "translateY(0)";
+          setTimeout(function () {
+            if (d.val !== ch) return;
+            d.strip.style.transition = "none";
+            d.strip.style.transform = "";
+            d.strip.innerHTML = "";
+            var v2 = document.createElement("span");
+            v2.className = "cd-v";
+            v2.textContent = ch;
+            d.strip.appendChild(v2);
+          }, 430);
+        }
+        function cdSetGroup(arr, str, roll) {
+          for (var i = 0; i < arr.length; i++) cdSetDigit(arr[i], str.charAt(i), roll);
+        }
+        function cdPop(group, cls, ms) {
+          if (!group) return;
+          group.classList.remove(cls);
+          void group.offsetWidth;
+          group.classList.add(cls);
+          setTimeout(function () { group.classList.remove(cls); }, ms);
+        }
+
+        /* Ratcheted base size: one step per live takeover that ends. */
+        var CD_MAX_STEP = 8;
+        var cdStep = 0;
+        if (cdEl) cdEl.setAttribute("data-step", "0");
+        function cdRatchet() {
+          if (cdStep >= CD_MAX_STEP) return;
+          cdStep++;
+          if (cdEl) cdEl.setAttribute("data-step", String(cdStep));
+        }
+
+        /* Takeover trigger points, in seconds remaining: every 15 min in
+           the last hour, every 30 min in the last 2 hours, hourly above. */
+        var CD_TRIGGERS = [];
+        (function () {
+          var t;
+          for (t = 900; t <= 3600; t += 900) CD_TRIGGERS.push(t);
+          for (t = 5400; t <= 7200; t += 1800) CD_TRIGGERS.push(t);
+          for (t = 10800; t <= 43200; t += 3600) CD_TRIGGERS.push(t);
+        })();
+
+        var bigTimeOverlay = document.getElementById("bigTimeOverlay");
+        var bigTimeLabel = document.getElementById("bigTimeLabel");
+        var bigTimeTime = document.getElementById("bigTimeTime");
+        var megaOverlay = document.getElementById("megaOverlay");
+        var megaBar = document.getElementById("megaBar");
+        var bigTimeOpen = false, bigTimeLive = false, bigTimeTimer = null, bigTimeHideTimer = null;
+        var megaOpen = false, megaLive = false, megaFxTimer = null, megaFxCount = 0;
+        var prevRemaining = null;
+        var prevMinStr = null, prevSecStr = null;
+        var previewUp = false, previewStart = 0;
+        var cdCurStr = "-- : -- : --", cdCurLabel = "Countdown to midnight";
+
+        function showBigTime(live) {
+          if (bigTimeOpen || megaOpen || !bigTimeOverlay) return;
+          bigTimeLive = !!live;
+          bigTimeOpen = true;
+          if (bigTimeHideTimer) { clearTimeout(bigTimeHideTimer); bigTimeHideTimer = null; }
+          bigTimeLabel.textContent = cdCurLabel;
+          bigTimeTime.textContent = cdCurStr;
+          bigTimeOverlay.hidden = false;
+          bigTimeOverlay.classList.remove("closing");
+          void bigTimeOverlay.offsetWidth;
+          bigTimeOverlay.classList.add("open");
+          if (!reduceMotion) {
+            var w = window.innerWidth, h = window.innerHeight;
+            burst(w / 2, h * 0.3, 60);
+            burst(w * 0.22, h * 0.42, 36);
+            burst(w * 0.78, h * 0.42, 36);
+          }
+          bigTimeTimer = setTimeout(hideBigTime, 20000);
+        }
+        function hideBigTime() {
+          if (!bigTimeOpen) return;
+          bigTimeOpen = false;
+          if (bigTimeTimer) { clearTimeout(bigTimeTimer); bigTimeTimer = null; }
+          var wasLive = bigTimeLive;
+          bigTimeLive = false;
+          if (reduceMotion) {
+            bigTimeOverlay.classList.remove("open");
+            bigTimeOverlay.hidden = true;
+          } else {
+            bigTimeOverlay.classList.remove("open");
+            bigTimeOverlay.classList.add("closing");
+            bigTimeHideTimer = setTimeout(function () {
+              bigTimeOverlay.hidden = true;
+              bigTimeOverlay.classList.remove("closing");
+              bigTimeHideTimer = null;
+            }, 380);
+          }
+          if (wasLive) cdRatchet();
+        }
+        if (bigTimeOverlay) bigTimeOverlay.addEventListener("click", hideBigTime);
+
+        function showMega(live) {
+          if (megaOpen || !megaOverlay) return;
+          if (bigTimeOpen) hideBigTime();
+          megaLive = !!live;
+          megaOpen = true;
+          megaOverlay.hidden = false;
+          void megaOverlay.offsetWidth;
+          megaOverlay.classList.add("open");
+          document.body.classList.add("celebrating");
+          var flash = document.getElementById("celebrationFlash");
+          if (flash) {
+            flash.classList.remove("play");
+            void flash.offsetWidth;
+            flash.classList.add("play");
+          }
+          if (!reduceMotion) {
+            fireworkBarrage();
+            confettiCannon("left");
+            confettiCannon("right");
+            confettiRain();
+            megaFxCount = 0;
+            megaFxTimer = setInterval(function () {
+              megaFxCount++;
+              burst(50 + Math.random() * (window.innerWidth - 100), 40 + Math.random() * window.innerHeight * 0.5, 42);
+              if (megaFxCount % 3 === 0) confettiCannon(Math.random() < 0.5 ? "left" : "right");
+              if (megaFxCount % 5 === 0) confettiRain();
+            }, 850);
+          }
+        }
+        function hideMega() {
+          if (!megaOpen) return;
+          megaOpen = false;
+          if (megaFxTimer) { clearInterval(megaFxTimer); megaFxTimer = null; }
+          megaOverlay.classList.remove("open");
+          megaOverlay.hidden = true;
+          document.body.classList.remove("celebrating");
+          var flash = document.getElementById("celebrationFlash");
+          if (flash) flash.classList.remove("play");
+          if (megaLive) { megaLive = false; cdRatchet(); }
+        }
+        /* The mega explosion ends ONLY from its top bar — taps anywhere
+           else on it (and Escape) do nothing. */
+        if (megaBar) megaBar.addEventListener("click", hideMega);
+
+        function cdRender(f, label, roll) {
+          cdCurStr = f.str;
+          cdCurLabel = label;
+          if (cdLabel && cdLabel.textContent !== label) cdLabel.textContent = label;
+          cdSetGroup(cdCells.h, f.h, false);
+          cdSetGroup(cdCells.m, f.m, roll);
+          cdSetGroup(cdCells.s, f.s, roll);
+          if (bigTimeOpen) {
+            bigTimeTime.textContent = f.str;
+            bigTimeLabel.textContent = label;
+          }
+        }
+        function cdTick() {
+          var now = new Date().getTime();
+          var realDiff = cdTarget - now;
+          if (previewUp) {
+            /* Test preview of the after-midnight count-up; the real
+               remaining time is still tracked so nothing fires late. */
+            prevRemaining = realDiff / 1000;
+            var pf = cdFmt(now - previewStart);
+            cdRender(pf, "Since midnight", false);
+            prevMinStr = pf.m;
+            prevSecStr = pf.s;
+            return;
+          }
+          if (realDiff > 0) {
+            var rem = realDiff / 1000;
+            if (prevRemaining !== null && !bigTimeOpen && !megaOpen) {
+              for (var i = 0; i < CD_TRIGGERS.length; i++) {
+                if (prevRemaining > CD_TRIGGERS[i] && rem <= CD_TRIGGERS[i]) { showBigTime(true); break; }
+              }
+            }
+            prevRemaining = rem;
+            var f = cdFmt(realDiff);
+            var lastHour = realDiff <= 3600000;
+            var last15 = realDiff <= 900000;
+            cdRender(f, "Countdown to midnight", lastHour && !reduceMotion);
+            if (last15 && !reduceMotion) {
+              if (prevSecStr !== null && f.s !== prevSecStr) cdPop(cdGroups.s, "pop-s", 480);
+              if (prevMinStr !== null && f.m !== prevMinStr) cdPop(cdGroups.m, "pop-m", 660);
+            }
+            prevMinStr = f.m;
+            prevSecStr = f.s;
+          } else {
+            /* Midnight: the mega explosion fires on the live transition
+               (not on a page first loaded after midnight), then the
+               timer counts up from midnight in step with the clock. */
+            if (prevRemaining !== null && prevRemaining > 0) showMega(true);
+            prevRemaining = realDiff / 1000;
+            var uf = cdFmt(-realDiff);
+            cdRender(uf, "Since midnight", false);
+            prevMinStr = uf.m;
+            prevSecStr = uf.s;
+          }
+        }
+        cdBuildCells();
+        if (cdTime) {
+          cdTick();
+          setInterval(cdTick, 250);
+        }
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") hideBigTime();
+        });
+
+        /* ----- Countdown test badge & panel ----- */
+        var testBadge = document.getElementById("testBadge");
+        var testPanel = document.getElementById("testPanel");
+        function setTestPanel(open) {
+          if (!testPanel || !testBadge) return;
+          testPanel.hidden = !open;
+          testBadge.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+        if (testBadge) {
+          testBadge.addEventListener("click", function () { setTestPanel(testPanel.hidden); });
+        }
+        var testBigTimeBtn = document.getElementById("testBigTime");
+        var testMegaBtn = document.getElementById("testMega");
+        var testCountUpBtn = document.getElementById("testCountUp");
+        var testResetBtn = document.getElementById("testReset");
+        if (testBigTimeBtn) testBigTimeBtn.addEventListener("click", function () { setTestPanel(false); showBigTime(false); });
+        if (testMegaBtn) testMegaBtn.addEventListener("click", function () { setTestPanel(false); showMega(false); });
+        if (testCountUpBtn) testCountUpBtn.addEventListener("click", function () {
+          setTestPanel(false);
+          previewUp = true;
+          previewStart = new Date().getTime();
+        });
+        if (testResetBtn) testResetBtn.addEventListener("click", function () {
+          /* Back to normal live behavior: preview off, any test overlay
+             dismissed without touching the live ratchet step. */
+          setTestPanel(false);
+          previewUp = false;
+          bigTimeLive = false;
+          hideBigTime();
+          megaLive = false;
+          hideMega();
+        });
 
         /* ----- Twinkling sparkles ----- */
         var tw = document.getElementById("twinkles");
@@ -2890,9 +3478,11 @@
           if (reduceMotion) {
             /* Gentle version: a soft glow pulse on the button, no barrage. */
             cheersBtn.classList.add("gentle");
+            playCheersSound(true);
             celebrationTimers.push(setTimeout(endCelebration, 3300));
             return;
           }
+          playCheersSound(false);
           var r = cheersBtn.getBoundingClientRect();
           var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
           document.body.classList.add("celebrating");
@@ -2912,6 +3502,146 @@
              nothing ever blocks taps, during or after the celebration. */
           celebrationTimers.push(setTimeout(endCelebration, 3300));
         });
+
+        /* ----- Synthesized sound (WebAudio, no audio files) -----
+           One shared context, created/resumed only from a tap. Two
+           effects: the Bartender's Choice slot machine and the Cheers
+           fireworks-and-crowd celebration. */
+        var audioCtx = null, noiseBuf = null;
+        function ensureAudio() {
+          if (!audioCtx) {
+            try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+            if (audioCtx) {
+              noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+              var d = noiseBuf.getChannelData(0);
+              for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+            }
+          }
+          if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+          return audioCtx;
+        }
+        /* Slot machine: reel-click ticks that spin up then slow to a
+           stop over ~1.5s, landing on a bright little win jingle. */
+        function playSlotSound() {
+          var ctx = ensureAudio();
+          if (!ctx) return;
+          var master = ctx.createGain();
+          master.gain.value = 0.5;
+          master.connect(ctx.destination);
+          var t = ctx.currentTime + 0.02;
+          var tickEnd = t + 1.45;
+          var gap = 0.055, flip = false;
+          while (t < tickEnd) {
+            var o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = "square";
+            o.frequency.value = flip ? 950 : 1350;
+            flip = !flip;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.2, t + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
+            o.connect(g);
+            g.connect(master);
+            o.start(t);
+            o.stop(t + 0.05);
+            t += gap;
+            gap *= 1.16;
+            if (gap > 0.21) gap = 0.21;
+          }
+          var notes = [659.25, 783.99, 1046.5, 1318.5];
+          notes.forEach(function (fr, i) {
+            var o2 = ctx.createOscillator(), g2 = ctx.createGain();
+            o2.type = "triangle";
+            o2.frequency.value = fr;
+            var st = tickEnd + 0.06 + i * 0.09;
+            g2.gain.setValueAtTime(0.0001, st);
+            g2.gain.exponentialRampToValueAtTime(0.3, st + 0.015);
+            g2.gain.exponentialRampToValueAtTime(0.0001, st + 0.34);
+            o2.connect(g2);
+            g2.connect(master);
+            o2.start(st);
+            o2.stop(st + 0.4);
+          });
+        }
+        /* Cheers celebration: deep firework booms through the barrage
+           window, sparkling crackle as the bursts fade, and a crowd
+           cheer swell (layered band-passed noise, slow attack) under it
+           all, settling as the visuals settle at ~3.3s. The gentle
+           reduced-motion version plays the swell alone, softer. */
+        function playCheersSound(gentle) {
+          var ctx = ensureAudio();
+          if (!ctx) return;
+          var t0 = ctx.currentTime + 0.02;
+          var master = ctx.createGain();
+          master.gain.value = gentle ? 0.32 : 0.55;
+          master.connect(ctx.destination);
+          var crowd = ctx.createBufferSource();
+          crowd.buffer = noiseBuf;
+          crowd.loop = true;
+          var cg = ctx.createGain();
+          cg.gain.setValueAtTime(0.0001, t0);
+          cg.gain.exponentialRampToValueAtTime(0.3, t0 + 0.55);
+          cg.gain.setValueAtTime(0.3, t0 + 2.2);
+          cg.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.3);
+          [420, 760, 1250].forEach(function (fr) {
+            var bp = ctx.createBiquadFilter();
+            bp.type = "bandpass";
+            bp.frequency.value = fr;
+            bp.Q.value = 0.9;
+            crowd.connect(bp);
+            bp.connect(cg);
+          });
+          cg.connect(master);
+          crowd.start(t0);
+          crowd.stop(t0 + 3.4);
+          if (gentle) return;
+          [0, 0.22, 0.5, 0.78, 1.05, 1.38, 1.7, 2.0, 2.3].forEach(function (off) {
+            var bt = t0 + off + Math.random() * 0.08;
+            var o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = "sine";
+            o.frequency.setValueAtTime(160, bt);
+            o.frequency.exponentialRampToValueAtTime(38, bt + 0.5);
+            g.gain.setValueAtTime(0.0001, bt);
+            g.gain.exponentialRampToValueAtTime(0.85, bt + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, bt + 0.65);
+            o.connect(g);
+            g.connect(master);
+            o.start(bt);
+            o.stop(bt + 0.7);
+            var n = ctx.createBufferSource();
+            n.buffer = noiseBuf;
+            n.playbackRate.value = 0.5;
+            var lp = ctx.createBiquadFilter();
+            lp.type = "lowpass";
+            lp.frequency.value = 220;
+            var ng = ctx.createGain();
+            ng.gain.setValueAtTime(0.5, bt);
+            ng.gain.exponentialRampToValueAtTime(0.0001, bt + 0.4);
+            n.connect(lp);
+            lp.connect(ng);
+            ng.connect(master);
+            n.start(bt);
+            n.stop(bt + 0.45);
+          });
+          for (var i = 0; i < 46; i++) {
+            var ct = t0 + 0.25 + Math.random() * 2.4;
+            var src = ctx.createBufferSource();
+            src.buffer = noiseBuf;
+            src.playbackRate.value = 1.5 + Math.random();
+            var hp = ctx.createBiquadFilter();
+            hp.type = "bandpass";
+            hp.frequency.value = 2800 + Math.random() * 3200;
+            hp.Q.value = 6;
+            var g2 = ctx.createGain();
+            var dur = 0.02 + Math.random() * 0.03;
+            g2.gain.setValueAtTime(0.05 + Math.random() * 0.15, ct);
+            g2.gain.exponentialRampToValueAtTime(0.0001, ct + dur);
+            src.connect(hp);
+            hp.connect(g2);
+            g2.connect(master);
+            src.start(ct);
+            src.stop(ct + dur + 0.02);
+          }
+        }
 
         /* ----- Bartender's Choice — random drink, front and center ----- */
         var choiceBtn = document.getElementById("choiceBtn");
@@ -2982,6 +3712,7 @@
              signature card included) and present the pick front and center
              on the overlay card. The fan is left exactly as it was and the
              page never scrolls. */
+          playSlotSound();
           var pick = cards[(Math.random() * cards.length) | 0];
           showChoice(pick);
           choiceBtn.classList.remove("rolling");
