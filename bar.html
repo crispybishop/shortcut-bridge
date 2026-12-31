@@ -46,10 +46,7 @@
       body {
         margin: 0;
         touch-action: manipulation;
-        background:
-          radial-gradient(1100px 480px at 85% -80px, rgba(226, 164, 88, 0.14), transparent 60%),
-          radial-gradient(900px 420px at 8% -60px, rgba(201, 204, 216, 0.1), transparent 60%),
-          var(--bg);
+        background: var(--bg);
         color: var(--cream);
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         font-size: 17px;
@@ -275,29 +272,27 @@
       .cd-strip { display: block; will-change: transform; }
       .cd-v { display: block; height: 1.25em; line-height: 1; text-align: center; }
       .cd-group.pop-s { animation: cdPopS 0.45s ease-out 1; }
-      .cd-group.pop-m { animation: cdPopM 10s ease-out 1; transform-origin: 50% 100%; }
+      .cd-group.pop-m { animation: cdPopM 7s ease-out 1; transform-origin: 50% 100%; }
       @keyframes cdPopS {
         0% { transform: scale(1); }
         30% { transform: scale(1.45); }
         100% { transform: scale(1); }
       }
-      /* Minute rollover in the final 15 minutes: a 10-second event in
-         three beats. First the whole minute swells to the huge pop size
-         (peak scale 3.2) and holds there — the first digit rides the
-         swell with no motion of its own and simply swaps in place when
-         its value changes. While the minute sits huge, the second digit
-         falls into place (cdFallM below). Then the whole minute shrinks
-         smoothly back to the countdown's font size, fully settled long
+      /* Minute rollover in the final 15 minutes: a roughly 7-second
+         event in three beats. First the whole minute swells to the huge
+         pop size (peak scale 3.2) — the first digit rides the swell
+         with no motion of its own and simply swaps in place when its
+         value changes. While the minute sits huge, the second digit
+         falls into place (cdFallM below). The minute then holds at pop
+         size for a full five seconds before shrinking back to the
+         countdown's font size over one second, fully settled long
          before the next minute change. The group itself only ever
          scales; the drop, squash and bounce live on the falling digit. */
       @keyframes cdPopM {
         0% { transform: scale(1); animation-timing-function: cubic-bezier(0.22, 1.25, 0.36, 1); }
-        5% { transform: scale(3.2); }
-        18% { transform: scale(3.2); animation-timing-function: cubic-bezier(0.4, 0.6, 0.35, 1); }
-        42% { transform: scale(2.3); }
-        64% { transform: scale(1.72); }
-        80% { transform: scale(1.36); }
-        91% { transform: scale(1.14); }
+        7% { transform: scale(3.2); }
+        79% { transform: scale(3.2); animation-timing-function: cubic-bezier(0.4, 0.6, 0.35, 1); }
+        93% { transform: scale(1); }
         100% { transform: scale(1); }
       }
       /* The second minute digit's split-flap fall, played on its strip
@@ -3341,7 +3336,7 @@
             flash.classList.add("play");
           }
           if (!reduceMotion) {
-            playFireworksSound(true);
+            playFireworksSound(false);
             fireworkBarrage();
             confettiCannon("left");
             confettiCannon("right");
@@ -3375,7 +3370,10 @@
         function cdRender(f, label, roll, minFall) {
           cdCurStr = f.str;
           cdCurLabel = label;
-          if (cdLabel && cdLabel.textContent !== label) cdLabel.textContent = label;
+          if (cdLabel) {
+            if (cdLabel.textContent !== label) cdLabel.textContent = label;
+            cdLabel.style.display = label ? "" : "none";
+          }
           cdSetGroup(cdCells.h, f.h, false);
           if (minFall) {
             /* Final-15 minute rollover: the first minute digit swaps in
@@ -3399,7 +3397,7 @@
                remaining time is still tracked so nothing fires late. */
             prevRemaining = realDiff / 1000;
             var pf = cdFmt(now - previewStart);
-            cdRender(pf, "Since midnight", false);
+            cdRender(pf, "", false);
             prevMinStr = pf.m;
             prevSecStr = pf.s;
             return;
@@ -3419,7 +3417,7 @@
             cdRender(f, "Countdown to midnight", lastHour && !reduceMotion, last15 && !reduceMotion && minChanged);
             if (last15 && !reduceMotion) {
               if (prevSecStr !== null && f.s !== prevSecStr) cdPop(cdGroups.s, "pop-s", 480);
-              if (minChanged) cdPop(cdGroups.m, "pop-m", 10050);
+              if (minChanged) cdPop(cdGroups.m, "pop-m", 7050);
             }
             prevMinStr = f.m;
             prevSecStr = f.s;
@@ -3430,7 +3428,7 @@
             if (prevRemaining !== null && prevRemaining > 0) showMega(true);
             prevRemaining = realDiff / 1000;
             var uf = cdFmt(-realDiff);
-            cdRender(uf, "Since midnight", false);
+            cdRender(uf, "", false);
             prevMinStr = uf.m;
             prevSecStr = uf.s;
           }
@@ -3687,8 +3685,8 @@
         var slotAudio = document.getElementById("slotAudio");
         var wheelAudio = document.getElementById("wheelAudio");
         var clinkAudio = document.getElementById("clinkAudio");
-        /* Fireworks: one pass for the Cheers blast; looped for as long
-           as the midnight mega barrage runs. */
+        /* Fireworks: a single pass, for the Cheers blast and for the
+           midnight mega explosion alike — it never loops. */
         function playFireworksSound(loop) {
           if (!fireworksAudio) return;
           try {
