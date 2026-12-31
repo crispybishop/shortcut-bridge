@@ -55,6 +55,21 @@
         padding: 20px 16px calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         overflow-anchor: none;
       }
+      /* Fixed top opaque bar (standalone only): per Charles Nagy's iOS 26
+         PWA Status Bar Guide, WebKit suppresses its status-bar blur and
+         uses a flat color when the top edge hit-tests to a fixed,
+         full-width, opaque element taller than 10px. */
+      @media (display-mode: standalone) {
+        .ios-edge-bar {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: max(env(safe-area-inset-top), 12px);
+          background-color: #060609;
+          z-index: 9999;
+        }
+      }
       /* The frame wraps the whole page: the visible page ends at this border. */
       .wrap {
         max-width: 1400px;
@@ -846,7 +861,7 @@
       /* ---------- Countdown test badge & panel (Chris only, kept subtle) ---------- */
       .test-badge {
         position: fixed;
-        top: calc(8px + env(safe-area-inset-top, 0px) + 56px);
+        top: calc(8px + env(safe-area-inset-top, 0px));
         left: max(8px, env(safe-area-inset-left, 0px));
         z-index: 120;
         width: 30px;
@@ -867,7 +882,7 @@
       .test-badge:active { opacity: 1; }
       .test-panel {
         position: fixed;
-        top: calc(46px + env(safe-area-inset-top, 0px) + 56px);
+        top: calc(46px + env(safe-area-inset-top, 0px));
         left: max(8px, env(safe-area-inset-left, 0px));
         z-index: 120;
         width: 232px;
@@ -940,7 +955,7 @@
         /* Same safe-area treatment as the test badge: in standalone
            full-screen mode the tab clears the iPad's top edge zone
            instead of sitting flush against it. */
-        top: calc(env(safe-area-inset-top, 0px) + 56px);
+        top: env(safe-area-inset-top, 0px);
         right: max(20px, env(safe-area-inset-right, 0px));
         z-index: 90;
         display: inline-flex;
@@ -990,7 +1005,7 @@
            also clears the top edge zone in standalone full-screen mode;
            the closed-state slide below subtracts the same inset so the
            panel still hides completely. */
-        top: calc(env(safe-area-inset-top, 0px) + 56px);
+        top: env(safe-area-inset-top, 0px);
         right: 0;
         z-index: 95;
         width: min(430px, 94vw);
@@ -1005,7 +1020,7 @@
           inset 0 0 0 4px rgba(226, 164, 88, 0.45),
           0 30px 60px rgba(0, 0, 0, 0.7);
         padding: 20px 24px calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-        transform: translateY(calc(-106% - env(safe-area-inset-top, 0px) - 56px));
+        transform: translateY(calc(-106% - env(safe-area-inset-top, 0px)));
         transition: transform 0.45s cubic-bezier(0.22, 0.9, 0.3, 1);
       }
       .food-panel.open { transform: translateY(0); }
@@ -1490,6 +1505,7 @@
     </style>
   </head>
   <body>
+    <div class="ios-edge-bar" aria-hidden="true"></div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
       <defs>
         <symbol id="i-star" viewBox="0 0 24 24">
