@@ -885,7 +885,8 @@
         color: var(--cream-faint);
         margin: 2px 4px 8px;
       }
-      .test-panel button {
+      .test-panel button,
+      .test-panel a {
         display: block;
         width: 100%;
         text-align: left;
@@ -898,9 +899,11 @@
         padding: 9px 12px;
         margin-top: 6px;
         cursor: pointer;
+        text-decoration: none;
         -webkit-tap-highlight-color: transparent;
       }
-      .test-panel button:active { background: #262633; border-color: var(--gold); }
+      .test-panel button:active,
+      .test-panel a:active { background: #262633; border-color: var(--gold); }
       /* Time-skip buttons sit two to a row so the panel stays compact. */
       .test-times { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
       .test-times button { margin-top: 0; text-align: center; padding: 9px 6px; }
@@ -1670,6 +1673,8 @@
       </div>
       <button type="button" id="testReset">Reset</button>
       <button type="button" id="testRefresh">↻ Refresh page</button>
+      <a href="https://www.timessquarenyc.org" target="_blank" rel="noopener">📺 Ball Drop Webcast</a>
+      <a href="https://www.youtube.com/@TimesSquareTSq/live" target="_blank" rel="noopener">📺 Ball Drop on YouTube</a>
     </div>
     <div class="wrap">
       <div class="twinkles" id="twinkles" aria-hidden="true"></div>
