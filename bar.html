@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -42,9 +42,10 @@
         --rule-red: rgba(209, 106, 90, 0.55);
       }
       * { box-sizing: border-box; }
-      html { -webkit-text-size-adjust: 100%; }
+      html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
       body {
         margin: 0;
+        touch-action: manipulation;
         background:
           linear-gradient(to bottom, rgba(0, 0, 0, 0.62) 0, transparent 110px, transparent calc(100% - 110px), rgba(0, 0, 0, 0.62) 100%),
           radial-gradient(1100px 480px at 85% -80px, rgba(226, 164, 88, 0.14), transparent 60%),
