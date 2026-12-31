@@ -4,6 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <link rel="icon" href="data:," />
     <title>Bar Display</title>
     <style>
@@ -23,11 +26,13 @@
         --silver: #c9ccd8;
         --silver-bright: #f2f3f7;
         --silver-dim: rgba(201, 204, 216, 0.38);
+        --champ: #eed9a0;
         --radius: 14px;
-        /* index-card stock */
-        --paper: #f8f1dc;
-        --paper-deep: #efe3c2;
-        --paper-deep2: #e7d7ab;
+        /* champagne index-card stock */
+        --paper: #f8ecc4;
+        --paper-hi: #fdf6da;
+        --paper-deep: #efdaa2;
+        --paper-deep2: #e6cf8b;
         --paper-silver: #e9e7e0;
         --ink: #33241a;
         --ink-dim: #6b543c;
@@ -52,6 +57,13 @@
         padding-bottom: calc(44px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
       }
       .wrap { max-width: 1180px; margin: 0 auto; position: relative; }
+
+      /* ---------- Party icons ---------- */
+      .ic { display: block; width: 22px; height: 22px; }
+      .ic-gold { color: var(--gold); }
+      .ic-silver { color: var(--silver); }
+      .ic-champ { color: var(--champ); }
+      .ic-bright { color: var(--gold-bright); }
 
       /* ---------- Festive frame (decoration only) ---------- */
       .frame {
@@ -87,9 +99,15 @@
       .frame .c-br::after { bottom: -8px; right: -7px; }
       .frame .c-tr, .frame .c-bl { border-color: var(--silver); }
       .frame .c-tr::after, .frame .c-bl::after { color: var(--silver); }
+      .frame .fic { position: absolute; opacity: 0.75; }
+      .frame .fic .ic { width: 20px; height: 20px; }
+      .frame .f-tl { top: 12px; left: 36px; }
+      .frame .f-tr { top: 12px; right: 36px; }
+      .frame .f-bl { bottom: 12px; left: 36px; }
+      .frame .f-br { bottom: 12px; right: 36px; }
 
       /* ---------- Masthead ---------- */
-      .masthead { position: relative; padding: 10px 2px 2px; }
+      .masthead { position: relative; padding: 34px 84px 8px; text-align: center; }
       .burst {
         position: absolute;
         border-radius: 50%;
@@ -104,9 +122,10 @@
         inset: 0;
         background: radial-gradient(circle, rgba(247, 224, 142, 0.85) 0 3px, transparent 4px);
       }
-      .burst.b1 { width: 120px; height: 120px; top: -34px; right: 6%; opacity: 0.75; }
-      .burst.b2 { width: 74px; height: 74px; top: 30px; right: 26%; opacity: 0.5; transform: rotate(18deg); }
-      .burst.b3 { width: 58px; height: 58px; top: -16px; left: 38%; opacity: 0.4; transform: rotate(-12deg); }
+      .burst.b1 { width: 130px; height: 130px; top: -30px; right: 4%; opacity: 0.75; }
+      .burst.b2 { width: 80px; height: 80px; top: 64px; right: 22%; opacity: 0.5; transform: rotate(18deg); }
+      .burst.b3 { width: 62px; height: 62px; top: -12px; left: 34%; opacity: 0.4; transform: rotate(-12deg); }
+      .burst.b4 { width: 96px; height: 96px; top: 40px; left: 3%; opacity: 0.55; transform: rotate(10deg); }
       .burst.silver {
         background: repeating-conic-gradient(from 0deg, rgba(201, 204, 216, 0.5) 0deg 2deg, transparent 2deg 30deg);
       }
@@ -129,60 +148,54 @@
         -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 92%);
         mask-image: linear-gradient(to bottom, #000 0%, transparent 92%);
       }
-      .title-row {
-        position: relative;
-        display: flex;
-        align-items: baseline;
-        flex-wrap: wrap;
-        gap: 6px 20px;
-      }
+      .mh-ic { position: absolute; pointer-events: none; opacity: 0.9; }
+      .mh-ic .ic { width: 100%; height: 100%; }
+      .mh-bottle { width: 58px; height: 58px; left: 1.5%; top: 16px; transform: rotate(-8deg); }
+      .mh-glasses { width: 44px; height: 44px; left: 10.5%; bottom: 4px; transform: rotate(6deg); }
+      .mh-disco { width: 56px; height: 56px; right: 1.5%; top: 8px; }
+      .mh-balloon { width: 42px; height: 42px; right: 10.5%; bottom: 2px; transform: rotate(7deg); }
+      .mh-clock { width: 38px; height: 38px; left: 24%; top: -8px; opacity: 0.65; }
+      .mh-hat { width: 40px; height: 40px; right: 24%; top: -6px; opacity: 0.65; transform: rotate(-7deg); }
       h1 {
+        position: relative;
         font-family: Georgia, "Times New Roman", serif;
-        font-size: 2.6rem;
-        font-weight: 600;
-        letter-spacing: 0.01em;
-        margin: 0;
-        color: var(--cream);
-      }
-      .year-badge {
-        font-family: Georgia, "Times New Roman", serif;
-        font-size: 2rem;
+        font-size: clamp(2.9rem, 9.5vw, 6.4rem);
         font-weight: 700;
-        letter-spacing: 0.14em;
-        line-height: 1;
-        background: linear-gradient(100deg, #b97c2e 0%, var(--gold-bright) 30%, var(--silver-bright) 52%, var(--silver) 68%, #c9902e 100%);
+        letter-spacing: 0.01em;
+        line-height: 1.08;
+        margin: 0;
+        background: linear-gradient(100deg, #b97c2e 0%, var(--gold-bright) 28%, var(--silver-bright) 52%, var(--silver) 70%, #c9902e 100%);
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
-        white-space: nowrap;
+        filter: drop-shadow(0 3px 14px rgba(226, 164, 88, 0.22));
       }
-      .year-badge .spark {
-        font-size: 1.05rem;
-        vertical-align: 0.55em;
-        color: var(--gold);
-        -webkit-text-fill-color: var(--gold);
-      }
-      .year-badge .spark:last-child {
-        color: var(--silver);
-        -webkit-text-fill-color: var(--silver);
-      }
+      h1 .h1-spark { display: inline-block; vertical-align: 0.62em; }
+      h1 .h1-spark .ic { width: 0.34em; height: 0.34em; }
+      h1 .sp-gold { color: var(--gold); }
+      h1 .sp-silver { color: var(--silver); }
       .masthead .flourish {
         position: relative;
-        margin-top: 12px;
+        margin: 20px auto 0;
         height: 2px;
-        max-width: 520px;
-        background: linear-gradient(to right, var(--gold) 0%, var(--gold-dim) 55%, transparent 100%);
+        max-width: 640px;
+        background: linear-gradient(to right, transparent 0%, var(--gold) 26%, var(--silver) 55%, var(--gold) 78%, transparent 100%);
         border-radius: 2px;
       }
       .masthead .flourish::after {
         content: "✦";
         position: absolute;
-        left: 0; top: -9px;
+        left: 50%; top: -9px;
+        transform: translateX(-50%);
         font-size: 13px;
         color: var(--gold);
         background: var(--bg);
-        padding-right: 6px;
+        padding: 0 6px;
       }
+      .masthead .flourish .fic { position: absolute; top: -10px; }
+      .masthead .flourish .fic .ic { width: 20px; height: 20px; }
+      .masthead .flourish .fl { left: 12%; }
+      .masthead .flourish .fr { right: 12%; }
 
       h2 {
         font-family: Georgia, "Times New Roman", serif;
@@ -190,9 +203,13 @@
         font-weight: 600;
         color: var(--amber);
         margin: 46px 0 18px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
       }
-      h2::before { content: "✦ "; color: var(--gold); font-size: 1.15rem; vertical-align: 0.28em; }
-      h2:first-of-type { margin-top: 30px; }
+      h2 .h2-ic { display: inline-flex; }
+      h2 .h2-ic .ic { width: 24px; height: 24px; }
+      h2:first-of-type { margin-top: 34px; }
       h3.group {
         font-size: 1.02rem;
         font-weight: 700;
@@ -200,17 +217,21 @@
         text-transform: uppercase;
         color: var(--cream-dim);
         margin: 24px 0 6px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
       }
+      h3.group .ic { width: 17px; height: 17px; opacity: 0.85; }
 
-      /* ---------- Recipe index cards ---------- */
+      /* ---------- Recipe index cards (overlapping stack) ---------- */
       .menu-stack {
         display: flex;
         flex-direction: column;
-        gap: 20px;
         max-width: 800px;
-        padding: 6px 4px 2px;
+        padding: 10px 4px 2px;
       }
-      .card-slot { position: relative; }
+      .card-slot { position: relative; scroll-margin-top: 16px; }
+      .card-slot + .card-slot { margin-top: -18px; }
       .card-slot::before,
       .card-slot::after {
         content: "";
@@ -225,12 +246,19 @@
       .card-slot:nth-child(3n)::after { transform: rotate(0.9deg) translate(2px, 1px); }
       .card-slot:nth-child(4n)::before { transform: rotate(0.7deg) translate(3px, 3px); }
       .card-slot:nth-child(4n)::after { transform: rotate(-1.2deg) translate(-3px, 1px); }
+      .card-slot:nth-child(odd) .rcard { transform: rotate(-0.35deg); }
+      .card-slot:nth-child(even) .rcard { transform: rotate(0.35deg); }
+      .card-slot.open { z-index: 60; }
+      .card-slot.open .rcard {
+        transform: rotate(0deg);
+        box-shadow: 0 26px 48px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(232, 196, 118, 0.4);
+      }
 
       .rcard {
         position: relative;
         z-index: 1;
-        background: var(--paper);
-        border: 1px solid #d8c69a;
+        background: linear-gradient(to bottom, var(--paper-hi), var(--paper) 55%, var(--paper-deep));
+        border: 1px solid #d8bd7f;
         border-radius: 7px;
         box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
         color: var(--ink);
@@ -239,12 +267,12 @@
       .rcard-h { margin: 0; font: inherit; }
       .rcard-head {
         display: flex;
-        align-items: center;
-        gap: 14px;
+        align-items: flex-start;
+        gap: 12px;
         width: 100%;
         min-height: 62px;
-        padding: 13px 20px;
-        background: linear-gradient(to bottom, #fbf6e7, var(--paper));
+        padding: 12px 20px 26px;
+        background: linear-gradient(to bottom, #fdf8e2, var(--paper-hi));
         border: 0;
         border-bottom: 2px solid var(--rule-red);
         color: var(--ink);
@@ -255,14 +283,17 @@
       }
       .rcard.signature .rcard-head {
         box-shadow: inset 5px 0 0 var(--amber-deep), inset 0 0 0 1px rgba(185, 124, 46, 0.35);
-        background: linear-gradient(to bottom, #fdf3d3, #f8ecc9);
+        background: linear-gradient(to bottom, #fdf3d3, #f9edbe);
       }
+      .rcard-ic { flex: 0 0 auto; display: inline-flex; color: var(--ink-amber); opacity: 0.9; margin-top: 3px; }
+      .rcard-ic .ic { width: 21px; height: 21px; }
       .rcard-name {
         font-family: Georgia, "Times New Roman", serif;
         font-size: 1.42rem;
         font-weight: 600;
         line-height: 1.2;
         flex: 1 1 auto;
+        min-width: 0;
       }
       .rcard-base {
         flex: 0 0 auto;
@@ -272,6 +303,7 @@
         text-transform: uppercase;
         color: var(--ink-amber);
         white-space: nowrap;
+        margin-top: 7px;
       }
       .rcard-chev {
         flex: 0 0 auto;
@@ -280,7 +312,7 @@
         border-bottom: 2.5px solid var(--ink-faint);
         transform: rotate(45deg);
         transition: transform 0.18s ease;
-        margin-right: 3px;
+        margin: 7px 3px 0 0;
       }
       .rcard.open .rcard-chev { transform: rotate(225deg); }
 
@@ -340,17 +372,48 @@
       .bottle .bnote { font-size: 0.92rem; color: var(--cream-faint); margin-left: 7px; }
       .bottle .bnote::before { content: "· "; }
 
+      /* ---------- Footer garland ---------- */
+      .foot { margin-top: 56px; text-align: center; }
+      .foot .foot-rule {
+        height: 2px;
+        max-width: 640px;
+        margin: 0 auto 20px;
+        background: linear-gradient(to right, transparent 0%, var(--gold) 26%, var(--silver) 55%, var(--gold) 78%, transparent 100%);
+        border-radius: 2px;
+      }
+      .foot .garland {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 16px 20px;
+      }
+      .foot .garland .ic { width: 26px; height: 26px; }
+      .foot .garland .sm .ic { width: 19px; height: 19px; }
+
+      @media (max-width: 700px) {
+        .mh-glasses, .mh-balloon, .mh-clock, .mh-hat { display: none; }
+        .mh-bottle { width: 42px; height: 42px; left: 0; }
+        .mh-disco { width: 42px; height: 42px; right: 0; }
+      }
       @media (max-width: 560px) {
         body { padding-left: 16px; padding-right: 16px; font-size: 16px; }
-        h1 { font-size: 2.05rem; }
-        .year-badge { font-size: 1.5rem; }
+        .masthead { padding: 26px 40px 6px; }
+        h1 { font-size: clamp(2.3rem, 12.5vw, 3.2rem); }
         .burst.b1 { width: 88px; height: 88px; right: 0; }
-        .burst.b2 { display: none; }
+        .burst.b2, .burst.b4 { display: none; }
         .bottle-list { grid-template-columns: 1fr; }
-        .rcard-name { font-size: 1.28rem; }
-        .rcard-head { padding: 12px 16px; gap: 10px; }
+        .card-slot + .card-slot { margin-top: -15px; }
+        .rcard-name { font-size: 1.16rem; }
+        .rcard-base { font-size: 0.7rem; letter-spacing: 0.05em; margin-top: 5px; }
+        .rcard-head { padding: 10px 14px 22px; gap: 8px; min-height: 58px; }
+        .rcard-ic { margin-top: 2px; }
+        .rcard-ic .ic { width: 18px; height: 18px; }
+        .rcard-chev { margin-top: 5px; }
         .rcard-body { padding: 12px 16px 18px; }
         .frame { inset: 6px; }
+        .frame .f-tl, .frame .f-bl { left: 26px; }
+        .frame .f-tr, .frame .f-br { right: 26px; }
       }
       @media (prefers-reduced-motion: reduce) {
         .rcard-chev { transition: none; }
@@ -358,26 +421,136 @@
     </style>
   </head>
   <body>
-    <div class="frame" aria-hidden="true"><i class="c-tl"></i><i class="c-tr"></i><i class="c-bl"></i><i class="c-br"></i></div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="i-star" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/>
+        </symbol>
+        <symbol id="i-spark" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M12 2c.8 6 3.4 8.9 10 10-6.6 1.1-9.2 4-10 10-.8-6-3.4-8.9-10-10C8.6 10.9 11.2 8 12 2z"/>
+        </symbol>
+        <symbol id="i-balloon" viewBox="0 0 24 24">
+          <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="8" rx="6.5" ry="7"/>
+            <path d="M8.6 5.4a4.2 4.2 0 0 1 2.2-1.8"/>
+            <path d="M10.7 14.7L12 17.2l1.3-2.5"/>
+            <path d="M12 17.2c-1.3 1.5 1.3 2.3 0 4.3"/>
+          </g>
+        </symbol>
+        <symbol id="i-bottle" viewBox="0 0 24 24">
+          <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 2.5h4"/>
+            <path d="M10.2 2.5v3.1c0 .5-.2 1-.5 1.5l-1.2 2.4c-.4.7-.5 1.3-.5 2.1V20a1.6 1.6 0 0 0 1.6 1.6h4.8A1.6 1.6 0 0 0 16 20v-8.4c0-.8-.1-1.4-.5-2.1l-1.2-2.4c-.3-.5-.5-1-.5-1.5V2.5"/>
+            <path d="M8 14.5h8"/>
+            <path d="M18.6 2.2l.9-1.1M20 4.8l1.5-.5M5.9 3.4L4.8 2.3"/>
+          </g>
+        </symbol>
+        <symbol id="i-glasses" viewBox="0 0 24 24">
+          <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 4.5h5v3a2.5 2.5 0 0 1-5 0z"/>
+            <path d="M7.5 10v9"/>
+            <path d="M4.6 20.5h5.8"/>
+            <path d="M14 4.5h5v3a2.5 2.5 0 0 1-5 0z"/>
+            <path d="M16.5 10v9"/>
+            <path d="M13.6 20.5h5.8"/>
+            <path d="M12 1.6v1.8"/>
+            <path d="M9.9 2.6l1 1M14.1 2.6l-1 1"/>
+          </g>
+        </symbol>
+        <symbol id="i-coupe" viewBox="0 0 24 24">
+          <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 5h16c0 4.2-3.6 7.2-8 7.2S4 9.2 4 5z"/>
+            <path d="M4.2 7.5h15.6"/>
+            <path d="M12 12.2V19"/>
+            <path d="M8 21h8"/>
+            <circle cx="10.6" cy="9.6" r="0.5" fill="currentColor" stroke="none"/>
+            <circle cx="13.6" cy="8.6" r="0.5" fill="currentColor" stroke="none"/>
+          </g>
+        </symbol>
+        <symbol id="i-hat" viewBox="0 0 24 24">
+          <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="4.6" r="2.1"/>
+            <path d="M12 6.7L18.6 20a1 1 0 0 1-.9 1.5H6.3a1 1 0 0 1-.9-1.5z"/>
+            <path d="M9.3 13.4h5.4"/>
+            <path d="M7.7 17h8.6"/>
+          </g>
+        </symbol>
+        <symbol id="i-disco" viewBox="0 0 24 24">
+          <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1.5V6"/>
+            <circle cx="12" cy="13.5" r="7.5"/>
+            <path d="M5.2 10h13.6M5.2 17h13.6"/>
+            <path d="M12 6c2.1 2.2 2.1 12.8 0 15M12 6c-2.1 2.2-2.1 12.8 0 15"/>
+          </g>
+        </symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24">
+          <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="8.5"/>
+            <path d="M12 7.5V12l3.2 2.1"/>
+            <path d="M12 3.5v1.6M12 18.9v1.6M3.5 12h1.6M18.9 12h1.6"/>
+          </g>
+        </symbol>
+        <symbol id="i-mask" viewBox="0 0 24 24">
+          <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.6 9.6C5.1 7.9 8.1 7.9 10.3 9.4c1 .7 2.4.7 3.4 0 2.2-1.5 5.2-1.5 7.7.2-.3 3.9-2 6.1-4.4 6.1-1.4 0-2.5-.7-3.8-2-.4-.4-.9-.6-1.4-.6s-1 .2-1.4.6c-1.3 1.3-2.4 2-3.8 2-2.4 0-4.1-2.2-4.4-6.1z"/>
+            <path d="M5.9 11.2c.8-.7 2-.7 2.9 0-.9.7-2.1.7-2.9 0z"/>
+            <path d="M15.2 11.2c.9-.7 2.1-.7 2.9 0-.8.7-2 .7-2.9 0z"/>
+            <path d="M2.6 9.6L1.2 7.2M21.4 9.6l1.4-2.4"/>
+          </g>
+        </symbol>
+        <symbol id="i-firework" viewBox="0 0 24 24">
+          <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>
+            <path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3"/>
+            <path d="M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>
+          </g>
+        </symbol>
+        <symbol id="i-confetti" viewBox="0 0 24 24">
+          <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.5 3.5c3 2 3 5 0 7s-3 5 0 7"/>
+            <path d="M11 5.5c3 2 3 5 0 7"/>
+            <circle cx="18.6" cy="5.6" r="1.4"/>
+            <rect x="16.9" y="11.4" width="3.2" height="3.2" transform="rotate(22 18.5 13)"/>
+            <circle cx="18.8" cy="19.4" r="1.4"/>
+          </g>
+        </symbol>
+      </defs>
+    </svg>
+
+    <div class="frame" aria-hidden="true">
+      <i class="c-tl"></i><i class="c-tr"></i><i class="c-bl"></i><i class="c-br"></i>
+      <span class="fic f-tl ic-silver"><svg class="ic"><use href="#i-firework"></use></svg></span>
+      <span class="fic f-tr ic-gold"><svg class="ic"><use href="#i-firework"></use></svg></span>
+      <span class="fic f-bl ic-gold"><svg class="ic"><use href="#i-star"></use></svg></span>
+      <span class="fic f-br ic-silver"><svg class="ic"><use href="#i-star"></use></svg></span>
+    </div>
     <div class="wrap">
       <header class="masthead">
         <div class="confetti" aria-hidden="true"></div>
         <div class="burst b1" aria-hidden="true"></div>
         <div class="burst b2 silver" aria-hidden="true"></div>
         <div class="burst b3 silver" aria-hidden="true"></div>
-        <div class="title-row">
-          <h1>Virtual Bar</h1>
-          <div class="year-badge" aria-hidden="true"><span class="spark">✦</span> 2027 <span class="spark">✦</span></div>
+        <div class="burst b4" aria-hidden="true"></div>
+        <span class="mh-ic mh-bottle ic-gold" aria-hidden="true"><svg class="ic"><use href="#i-bottle"></use></svg></span>
+        <span class="mh-ic mh-glasses ic-silver" aria-hidden="true"><svg class="ic"><use href="#i-glasses"></use></svg></span>
+        <span class="mh-ic mh-disco ic-silver" aria-hidden="true"><svg class="ic"><use href="#i-disco"></use></svg></span>
+        <span class="mh-ic mh-balloon ic-champ" aria-hidden="true"><svg class="ic"><use href="#i-balloon"></use></svg></span>
+        <span class="mh-ic mh-clock ic-champ" aria-hidden="true"><svg class="ic"><use href="#i-clock"></use></svg></span>
+        <span class="mh-ic mh-hat ic-gold" aria-hidden="true"><svg class="ic"><use href="#i-hat"></use></svg></span>
+        <h1><span class="h1-spark sp-gold" aria-hidden="true"><svg class="ic"><use href="#i-spark"></use></svg></span> Happy New Year! 2027 <span class="h1-spark sp-silver" aria-hidden="true"><svg class="ic"><use href="#i-spark"></use></svg></span></h1>
+        <div class="flourish" aria-hidden="true">
+          <span class="fic fl ic-silver"><svg class="ic"><use href="#i-confetti"></use></svg></span>
+          <span class="fic fr ic-gold"><svg class="ic"><use href="#i-confetti"></use></svg></span>
         </div>
-        <div class="flourish" aria-hidden="true"></div>
       </header>
 
-      <h2>Tonight's Menu</h2>
+      <h2><span class="h2-ic ic-gold" aria-hidden="true"><svg class="ic"><use href="#i-glasses"></use></svg></span> Tonight's Menu <span class="h2-ic ic-silver" aria-hidden="true"><svg class="ic"><use href="#i-firework"></use></svg></span></h2>
       <div class="menu-stack">
 
         <div class="card-slot">
           <article class="rcard signature">
             <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-bottle"></use></svg></span>
               <span class="rcard-name">Passion Fruit Margarita</span>
               <span class="rcard-base">Tequila</span>
               <span class="rcard-chev" aria-hidden="true"></span>
@@ -406,6 +579,7 @@
         <div class="card-slot">
           <article class="rcard">
             <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-coupe"></use></svg></span>
               <span class="rcard-name">Negroni</span>
               <span class="rcard-base">Gin</span>
               <span class="rcard-chev" aria-hidden="true"></span>
@@ -427,6 +601,7 @@
         <div class="card-slot">
           <article class="rcard">
             <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-star"></use></svg></span>
               <span class="rcard-name">Manhattan</span>
               <span class="rcard-base">Bourbon</span>
               <span class="rcard-chev" aria-hidden="true"></span>
@@ -448,6 +623,7 @@
         <div class="card-slot">
           <article class="rcard">
             <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-spark"></use></svg></span>
               <span class="rcard-name">Brandy Alexander</span>
               <span class="rcard-base">Brandy</span>
               <span class="rcard-chev" aria-hidden="true"></span>
@@ -473,6 +649,7 @@
         <div class="card-slot">
           <article class="rcard">
             <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-balloon"></use></svg></span>
               <span class="rcard-name">Mai Tai</span>
               <span class="rcard-base">Rum</span>
               <span class="rcard-chev" aria-hidden="true"></span>
@@ -499,6 +676,7 @@
         <div class="card-slot">
           <article class="rcard">
             <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-confetti"></use></svg></span>
               <span class="rcard-name">Amaretto Sour</span>
               <span class="rcard-base">Amaretto</span>
               <span class="rcard-chev" aria-hidden="true"></span>
@@ -523,6 +701,7 @@
         <div class="card-slot">
           <article class="rcard">
             <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-disco"></use></svg></span>
               <span class="rcard-name">Kavanagh White Russian</span>
               <span class="rcard-base">Vodka</span>
               <span class="rcard-chev" aria-hidden="true"></span>
@@ -544,6 +723,7 @@
         <div class="card-slot">
           <article class="rcard">
             <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-hat"></use></svg></span>
               <span class="rcard-name">Peppermint Patty</span>
               <span class="rcard-base">Peppermint Schnapps</span>
               <span class="rcard-chev" aria-hidden="true"></span>
@@ -563,14 +743,439 @@
           </article>
         </div>
 
+        <div class="card-slot">
+          <article class="rcard">
+            <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-firework"></use></svg></span>
+              <span class="rcard-name">Moscow Mule</span>
+              <span class="rcard-base">Vodka</span>
+              <span class="rcard-chev" aria-hidden="true"></span>
+            </button></h3>
+            <div class="rcard-body" hidden>
+              <div class="pills">
+                <span class="pill">needs fresh: lime</span>
+              </div>
+              <ul class="ingredients">
+                <li><span>Tito's Handmade Vodka</span><span class="amt">2 oz</span></li>
+                <li><span>Fresh lime juice</span><span class="amt">½ oz</span></li>
+                <li><span>Ginger Beer</span><span class="amt">4 oz</span></li>
+              </ul>
+              <div class="serve">
+                <p><span class="lbl">Glass:</span> Rocks glass, over ice</p>
+                <p><span class="lbl">Method:</span> Build in the glass, stir gently</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="card-slot">
+          <article class="rcard">
+            <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-mask"></use></svg></span>
+              <span class="rcard-name">Dark 'n' Stormy</span>
+              <span class="rcard-base">Rum</span>
+              <span class="rcard-chev" aria-hidden="true"></span>
+            </button></h3>
+            <div class="rcard-body" hidden>
+              <div class="pills">
+                <span class="pill">needs fresh: lime</span>
+              </div>
+              <ul class="ingredients">
+                <li><span>Sailor Jerry</span><span class="amt">2 oz</span></li>
+                <li><span>Fresh lime juice</span><span class="amt">½ oz</span></li>
+                <li><span>Ginger Beer</span><span class="amt">4 oz</span></li>
+              </ul>
+              <div class="serve">
+                <p><span class="lbl">Glass:</span> Rocks glass, over ice</p>
+                <p><span class="lbl">Method:</span> Build over ice · float the rum on top</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="card-slot">
+          <article class="rcard">
+            <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-star"></use></svg></span>
+              <span class="rcard-name">Gimlet</span>
+              <span class="rcard-base">Gin</span>
+              <span class="rcard-chev" aria-hidden="true"></span>
+            </button></h3>
+            <div class="rcard-body" hidden>
+              <div class="pills">
+                <span class="pill">needs fresh: lime</span>
+              </div>
+              <ul class="ingredients">
+                <li><span>Tanqueray</span><span class="amt">2 oz</span></li>
+                <li><span>Fresh lime juice</span><span class="amt">¾ oz</span></li>
+                <li><span>Master of Mixes Simple Syrup</span><span class="amt">½ oz</span></li>
+              </ul>
+              <div class="serve">
+                <p><span class="lbl">Glass:</span> Coupe, up</p>
+                <p><span class="lbl">Method:</span> Shake with ice, strain</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="card-slot">
+          <article class="rcard">
+            <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-clock"></use></svg></span>
+              <span class="rcard-name">Whiskey Sour</span>
+              <span class="rcard-base">Bourbon</span>
+              <span class="rcard-chev" aria-hidden="true"></span>
+            </button></h3>
+            <div class="rcard-body" hidden>
+              <div class="pills">
+                <span class="pill">needs fresh: lemon</span>
+              </div>
+              <ul class="ingredients">
+                <li><span>Knob Creek Bourbon</span><span class="amt">2 oz</span></li>
+                <li><span>Fresh lemon juice</span><span class="amt">¾ oz</span></li>
+                <li><span>Master of Mixes Simple Syrup</span><span class="amt">½ oz</span></li>
+                <li><span>Angostura bitters</span><span class="amt">1 dash</span></li>
+              </ul>
+              <div class="serve">
+                <p><span class="lbl">Glass:</span> Rocks glass, over ice</p>
+                <p><span class="lbl">Method:</span> Shake with ice, strain</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="card-slot">
+          <article class="rcard">
+            <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-spark"></use></svg></span>
+              <span class="rcard-name">Gold Rush</span>
+              <span class="rcard-base">Bourbon</span>
+              <span class="rcard-chev" aria-hidden="true"></span>
+            </button></h3>
+            <div class="rcard-body" hidden>
+              <div class="pills">
+                <span class="pill">needs fresh: lemon</span>
+              </div>
+              <ul class="ingredients">
+                <li><span>Knob Creek Bourbon</span><span class="amt">2 oz</span></li>
+                <li><span>Fresh lemon juice</span><span class="amt">¾ oz</span></li>
+                <li><span>Madhava agave</span><span class="amt">¾ oz</span></li>
+              </ul>
+              <div class="serve">
+                <p><span class="lbl">Glass:</span> Rocks glass, big ice</p>
+                <p><span class="lbl">Method:</span> Shake with ice, strain</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="card-slot">
+          <article class="rcard">
+            <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-coupe"></use></svg></span>
+              <span class="rcard-name">Sidecar</span>
+              <span class="rcard-base">Brandy</span>
+              <span class="rcard-chev" aria-hidden="true"></span>
+            </button></h3>
+            <div class="rcard-body" hidden>
+              <div class="pills">
+                <span class="pill">needs fresh: lemon</span>
+              </div>
+              <ul class="ingredients">
+                <li><span>E&amp;J Brandy VS</span><span class="amt">2 oz</span></li>
+                <li><span>Grand Marnier</span><span class="amt">¾ oz</span></li>
+                <li><span>Fresh lemon juice</span><span class="amt">¾ oz</span></li>
+              </ul>
+              <div class="serve">
+                <p><span class="lbl">Glass:</span> Coupe, up</p>
+                <p><span class="lbl">Method:</span> Shake with ice, strain</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="card-slot">
+          <article class="rcard">
+            <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-balloon"></use></svg></span>
+              <span class="rcard-name">Southern Sour</span>
+              <span class="rcard-base">Whiskey Liqueur</span>
+              <span class="rcard-chev" aria-hidden="true"></span>
+            </button></h3>
+            <div class="rcard-body" hidden>
+              <div class="pills">
+                <span class="pill">needs fresh: lemon</span>
+              </div>
+              <ul class="ingredients">
+                <li><span>Southern Comfort</span><span class="amt">1½ oz</span></li>
+                <li><span>Fresh lemon juice</span><span class="amt">¾ oz</span></li>
+                <li><span>Master of Mixes Simple Syrup</span><span class="amt">¼ oz</span></li>
+              </ul>
+              <div class="serve">
+                <p><span class="lbl">Glass:</span> Rocks glass, over ice</p>
+                <p><span class="lbl">Method:</span> Shake with ice</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="card-slot">
+          <article class="rcard">
+            <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-disco"></use></svg></span>
+              <span class="rcard-name">Espresso Martini</span>
+              <span class="rcard-base">Vodka</span>
+              <span class="rcard-chev" aria-hidden="true"></span>
+            </button></h3>
+            <div class="rcard-body" hidden>
+              <div class="pills">
+                <span class="pill">needs fresh: coffee</span>
+              </div>
+              <ul class="ingredients">
+                <li><span>Tito's Handmade Vodka</span><span class="amt">2 oz</span></li>
+                <li><span>Kahlúa</span><span class="amt">½ oz</span></li>
+                <li><span>Fresh coffee</span><span class="amt">1 oz</span></li>
+                <li><span>Master of Mixes Simple Syrup</span><span class="amt">¼ oz</span></li>
+              </ul>
+              <div class="serve">
+                <p><span class="lbl">Glass:</span> Coupe, up</p>
+                <p><span class="lbl">Method:</span> Shake hard with ice, strain</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="card-slot">
+          <article class="rcard">
+            <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-bottle"></use></svg></span>
+              <span class="rcard-name">Kavanagh Coffee</span>
+              <span class="rcard-base">Irish Cream</span>
+              <span class="rcard-chev" aria-hidden="true"></span>
+            </button></h3>
+            <div class="rcard-body" hidden>
+              <p class="tagline">Warm &amp; cozy</p>
+              <div class="pills">
+                <span class="pill">needs fresh: coffee</span>
+                <span class="pill">needs fresh: cream</span>
+              </div>
+              <ul class="ingredients">
+                <li><span>Hot coffee</span><span class="amt">4 oz</span></li>
+                <li><span>Kavanagh Irish Cream</span><span class="amt">1½ oz</span></li>
+                <li><span>Cream</span><span class="amt">½ oz, lightly whipped</span></li>
+              </ul>
+              <div class="serve">
+                <p><span class="lbl">Glass:</span> Mug, hot</p>
+                <p><span class="lbl">Method:</span> Build in the mug · float the cream on top</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="card-slot">
+          <article class="rcard">
+            <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-glasses"></use></svg></span>
+              <span class="rcard-name">Coffee Alexander</span>
+              <span class="rcard-base">Brandy</span>
+              <span class="rcard-chev" aria-hidden="true"></span>
+            </button></h3>
+            <div class="rcard-body" hidden>
+              <div class="pills">
+                <span class="pill">needs fresh: coffee</span>
+                <span class="pill">needs fresh: cream</span>
+              </div>
+              <ul class="ingredients">
+                <li><span>E&amp;J Brandy VS</span><span class="amt">1 oz</span></li>
+                <li><span>Kahlúa</span><span class="amt">1 oz</span></li>
+                <li><span>Fresh coffee</span><span class="amt">1 oz</span></li>
+                <li><span>Cream</span><span class="amt">1 oz</span></li>
+              </ul>
+              <div class="serve">
+                <p><span class="lbl">Glass:</span> Coupe, up</p>
+                <p><span class="lbl">Method:</span> Shake with ice, strain · fresh nutmeg on top</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="card-slot">
+          <article class="rcard">
+            <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-clock"></use></svg></span>
+              <span class="rcard-name">Rum Old Fashioned</span>
+              <span class="rcard-base">Rum</span>
+              <span class="rcard-chev" aria-hidden="true"></span>
+            </button></h3>
+            <div class="rcard-body" hidden>
+              <ul class="ingredients">
+                <li><span>Sailor Jerry</span><span class="amt">2 oz</span></li>
+                <li><span>Master of Mixes Simple Syrup</span><span class="amt">¼ oz</span></li>
+                <li><span>Angostura bitters</span><span class="amt">2 dashes</span></li>
+              </ul>
+              <div class="serve">
+                <p><span class="lbl">Glass:</span> Rocks glass, big ice</p>
+                <p><span class="lbl">Method:</span> Stir with ice, strain</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="card-slot">
+          <article class="rcard">
+            <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-star"></use></svg></span>
+              <span class="rcard-name">Boulevardier</span>
+              <span class="rcard-base">Bourbon</span>
+              <span class="rcard-chev" aria-hidden="true"></span>
+            </button></h3>
+            <div class="rcard-body" hidden>
+              <ul class="ingredients">
+                <li><span>Knob Creek Bourbon</span><span class="amt">1½ oz</span></li>
+                <li><span>Campari</span><span class="amt">1 oz</span></li>
+                <li><span>Gallo Sweet Vermouth</span><span class="amt">1 oz</span></li>
+              </ul>
+              <div class="serve">
+                <p><span class="lbl">Glass:</span> Rocks glass, big ice</p>
+                <p><span class="lbl">Method:</span> Stir with ice, strain</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="card-slot">
+          <article class="rcard">
+            <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-confetti"></use></svg></span>
+              <span class="rcard-name">Tom Collins</span>
+              <span class="rcard-base">Gin</span>
+              <span class="rcard-chev" aria-hidden="true"></span>
+            </button></h3>
+            <div class="rcard-body" hidden>
+              <div class="pills">
+                <span class="pill">needs fresh: lemon</span>
+              </div>
+              <ul class="ingredients">
+                <li><span>Tanqueray</span><span class="amt">2 oz</span></li>
+                <li><span>Fresh lemon juice</span><span class="amt">1 oz</span></li>
+                <li><span>Master of Mixes Simple Syrup</span><span class="amt">½ oz</span></li>
+                <li><span>Club Soda</span><span class="amt">3 oz</span></li>
+              </ul>
+              <div class="serve">
+                <p><span class="lbl">Glass:</span> Collins glass, over ice</p>
+                <p><span class="lbl">Method:</span> Build in the glass · top with soda</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="card-slot">
+          <article class="rcard">
+            <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-firework"></use></svg></span>
+              <span class="rcard-name">Tommy's Margarita</span>
+              <span class="rcard-base">Tequila</span>
+              <span class="rcard-chev" aria-hidden="true"></span>
+            </button></h3>
+            <div class="rcard-body" hidden>
+              <div class="pills">
+                <span class="pill">needs fresh: lime</span>
+              </div>
+              <ul class="ingredients">
+                <li><span>Cazadores Reposado</span><span class="amt">2 oz</span></li>
+                <li><span>Fresh lime juice</span><span class="amt">1 oz</span></li>
+                <li><span>Madhava agave</span><span class="amt">½ oz</span></li>
+              </ul>
+              <div class="serve">
+                <p><span class="lbl">Glass:</span> Rocks glass, over ice</p>
+                <p><span class="lbl">Method:</span> Shake with ice · Tajín rim if you like</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="card-slot">
+          <article class="rcard">
+            <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-hat"></use></svg></span>
+              <span class="rcard-name">Americano</span>
+              <span class="rcard-base">Campari</span>
+              <span class="rcard-chev" aria-hidden="true"></span>
+            </button></h3>
+            <div class="rcard-body" hidden>
+              <ul class="ingredients">
+                <li><span>Campari</span><span class="amt">1½ oz</span></li>
+                <li><span>Gallo Sweet Vermouth</span><span class="amt">1 oz</span></li>
+                <li><span>Club Soda</span><span class="amt">3 oz</span></li>
+              </ul>
+              <div class="serve">
+                <p><span class="lbl">Glass:</span> Rocks glass, over ice</p>
+                <p><span class="lbl">Method:</span> Build in the glass · top with soda</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="card-slot">
+          <article class="rcard">
+            <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
+              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-mask"></use></svg></span>
+              <span class="rcard-name">Banana Cream Pie</span>
+              <span class="rcard-base">Banana Liqueur</span>
+              <span class="rcard-chev" aria-hidden="true"></span>
+            </button></h3>
+            <div class="rcard-body" hidden>
+              <p class="tagline">Dessert shot</p>
+              <div class="pills">
+                <span class="pill">needs fresh: cream</span>
+              </div>
+              <ul class="ingredients">
+                <li><span>Banana Liqueur</span><span class="amt">½ oz</span></li>
+                <li><span>Kavanagh Irish Cream</span><span class="amt">½ oz</span></li>
+                <li><span>Cream</span><span class="amt">½ oz</span></li>
+              </ul>
+              <div class="serve">
+                <p><span class="lbl">Glass:</span> Shot glass, chilled</p>
+                <p><span class="lbl">Method:</span> Shake with ice, strain</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
       </div>
 
-      <h2>The Cabinet</h2>
+      <h2><span class="h2-ic ic-silver" aria-hidden="true"><svg class="ic"><use href="#i-bottle"></use></svg></span> The Cabinet <span class="h2-ic ic-champ" aria-hidden="true"><svg class="ic"><use href="#i-star"></use></svg></span></h2>
       <div id="cabinet"></div>
+
+      <footer class="foot" aria-hidden="true">
+        <div class="foot-rule"></div>
+        <div class="garland">
+          <span class="ic-gold"><svg class="ic"><use href="#i-bottle"></use></svg></span>
+          <span class="sm ic-silver"><svg class="ic"><use href="#i-spark"></use></svg></span>
+          <span class="ic-champ"><svg class="ic"><use href="#i-balloon"></use></svg></span>
+          <span class="sm ic-gold"><svg class="ic"><use href="#i-star"></use></svg></span>
+          <span class="ic-silver"><svg class="ic"><use href="#i-disco"></use></svg></span>
+          <span class="sm ic-champ"><svg class="ic"><use href="#i-confetti"></use></svg></span>
+          <span class="ic-gold"><svg class="ic"><use href="#i-glasses"></use></svg></span>
+          <span class="sm ic-silver"><svg class="ic"><use href="#i-star"></use></svg></span>
+          <span class="ic-champ"><svg class="ic"><use href="#i-clock"></use></svg></span>
+          <span class="sm ic-gold"><svg class="ic"><use href="#i-spark"></use></svg></span>
+          <span class="ic-silver"><svg class="ic"><use href="#i-hat"></use></svg></span>
+          <span class="sm ic-champ"><svg class="ic"><use href="#i-firework"></use></svg></span>
+          <span class="ic-gold"><svg class="ic"><use href="#i-mask"></use></svg></span>
+        </div>
+      </footer>
     </div>
 
     <script>
       (function () {
+        var GROUP_ICONS = {
+          "Base Spirits": "i-bottle",
+          "Vermouth & Bitters": "i-coupe",
+          "Liqueurs": "i-glasses",
+          "Schnapps": "i-confetti",
+          "Mixers & More": "i-balloon"
+        };
         var CABINET = [
           { group: "Base Spirits", items: [
             ["Tanqueray", "London Dry Gin"],
@@ -626,29 +1231,59 @@
             ["Ginger Beer", "Mixer"],
             ["Ginger Ale", "Mixer"],
             ["Club Soda", "Mixer"],
-            ["San Pellegrino", "Sparkling Water"]
+            ["San Pellegrino", "Sparkling Water"],
+            ["Ice", "In the freezer"],
+            ["Limes", "Fresh"],
+            ["Lemons", "Fresh"],
+            ["Cream", "Fresh · in the fridge"],
+            ["Passion fruit juice", "Juice"],
+            ["Tonic", "Tonic water"],
+            ["Coffee", "For coffee drinks"]
           ]}
         ];
 
-        /* ----- Menu index cards (expand/collapse) ----- */
+        /* ----- Menu index cards: tap to bring to front & expand ----- */
+        var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         var cards = document.querySelectorAll(".rcard");
-        Array.prototype.forEach.call(cards, function (card) {
+        function setCard(card, open) {
           var head = card.querySelector(".rcard-head");
           var body = card.querySelector(".rcard-body");
+          head.setAttribute("aria-expanded", open ? "true" : "false");
+          body.hidden = !open;
+          card.classList.toggle("open", open);
+          card.parentNode.classList.toggle("open", open);
+        }
+        Array.prototype.forEach.call(cards, function (card) {
+          var head = card.querySelector(".rcard-head");
           head.addEventListener("click", function () {
-            var open = head.getAttribute("aria-expanded") === "true";
-            head.setAttribute("aria-expanded", open ? "false" : "true");
-            body.hidden = open;
-            card.classList.toggle("open", !open);
+            var willOpen = head.getAttribute("aria-expanded") !== "true";
+            Array.prototype.forEach.call(cards, function (other) {
+              if (other !== card) setCard(other, false);
+            });
+            setCard(card, willOpen);
+            if (willOpen) {
+              var slot = card.parentNode;
+              requestAnimationFrame(function () {
+                slot.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+              });
+            }
           });
         });
 
         /* ----- Cabinet (plain list) ----- */
         var cabinetEl = document.getElementById("cabinet");
-        CABINET.forEach(function (section) {
+        var SVGNS = "http://www.w3.org/2000/svg";
+        CABINET.forEach(function (section, sIdx) {
           var heading = document.createElement("h3");
           heading.className = "group";
-          heading.textContent = section.group;
+          var hIcon = document.createElementNS(SVGNS, "svg");
+          hIcon.setAttribute("class", "ic " + (sIdx % 2 ? "ic-silver" : "ic-gold"));
+          hIcon.setAttribute("aria-hidden", "true");
+          var hUse = document.createElementNS(SVGNS, "use");
+          hUse.setAttribute("href", "#" + (GROUP_ICONS[section.group] || "i-star"));
+          hIcon.appendChild(hUse);
+          heading.appendChild(hIcon);
+          heading.appendChild(document.createTextNode(section.group));
           cabinetEl.appendChild(heading);
           var list = document.createElement("div");
           list.className = "bottle-list";
