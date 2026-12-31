@@ -55,6 +55,7 @@
         font-size: 17px;
         line-height: 1.45;
         padding: 20px 16px calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        overflow-anchor: none;
       }
       /* The frame wraps the whole page: the visible page ends at this border,
          and the midnight background fades out to the screen edges beyond it. */
@@ -474,7 +475,7 @@
       .card-slot.open .rcard {
         transform: rotate(0deg);
         box-shadow: 0 26px 48px rgba(0, 0, 0, 0.65), 0 0 26px rgba(232, 196, 118, 0.38), 0 0 0 1px rgba(232, 196, 118, 0.45);
-        animation: cardPop 0.45s ease;
+        animation: cardPop 0.68s cubic-bezier(0.22, 1.35, 0.36, 1);
       }
       .card-slot.open .rcard::after {
         content: "";
@@ -484,13 +485,21 @@
         pointer-events: none;
         background: linear-gradient(115deg, transparent 32%, rgba(255, 246, 205, 0.38) 50%, transparent 66%);
         background-size: 260% 100%;
-        animation: shimmer 3.2s ease-in-out infinite;
+        animation: shimmer 1.25s ease-out 0.3s 1 both;
       }
       @keyframes cardPop {
-        0% { transform: scale(0.985) rotate(0deg); }
-        35% { transform: scale(1.015) rotate(0.5deg); }
-        60% { transform: scale(1.008) rotate(-0.4deg); }
-        100% { transform: scale(1) rotate(0deg); }
+        0% { transform: scale(0.93) rotate(0deg) translateY(8px); }
+        38% { transform: scale(1.05) rotate(0.7deg) translateY(-4px); }
+        58% { transform: scale(0.988) rotate(-0.35deg) translateY(1px); }
+        76% { transform: scale(1.014) rotate(0.18deg) translateY(0); }
+        100% { transform: scale(1) rotate(0deg) translateY(0); }
+      }
+      .rcard.closing { animation: cardSettle 0.5s cubic-bezier(0.3, 1.2, 0.4, 1); }
+      @keyframes cardSettle {
+        0% { transform: scale(1.018) rotate(0deg) translateY(0); }
+        42% { transform: scale(0.976) rotate(0deg) translateY(3px); }
+        70% { transform: scale(1.007) rotate(0deg) translateY(0); }
+        100% { transform: scale(1) rotate(0deg) translateY(0); }
       }
       @keyframes shimmer {
         0% { background-position: 130% 0; }
@@ -659,7 +668,7 @@
       }
       @media (prefers-reduced-motion: reduce) {
         .rcard-chev { transition: none; }
-        .mh-ic, .countdown, .twinkles span, .card-slot.open .rcard, .card-slot.open .rcard::after,
+        .mh-ic, .countdown, .twinkles span, .card-slot.open .rcard, .card-slot.open .rcard::after, .rcard.closing,
         .foot .garland > span, .frame .fic, .food-tab, .cheers-btn.clinking .ic { animation: none; }
         .food-panel, .food-backdrop, .food-tab .tab-chev { transition: none; }
       }
@@ -1414,7 +1423,7 @@
           <article class="rcard">
             <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
               <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-hat"></use></svg></span>
-              <span class="rcard-name">Peppermint Patty</span>
+              <span class="rcard-name">Midnight Kiss</span>
               <span class="rcard-base">Peppermint Schnapps</span>
               <span class="rcard-chev" aria-hidden="true"></span>
             </button></h3>
@@ -1437,7 +1446,7 @@
           <article class="rcard">
             <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
               <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-bottle"></use></svg></span>
-              <span class="rcard-name">Kavanagh Coffee</span>
+              <span class="rcard-name">Fireside Toast</span>
               <span class="rcard-base">Irish Cream</span>
               <span class="rcard-chev" aria-hidden="true"></span>
             </button></h3>
@@ -1464,7 +1473,7 @@
           <article class="rcard">
             <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
               <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-glasses"></use></svg></span>
-              <span class="rcard-name">Coffee Alexander</span>
+              <span class="rcard-name">Velvet Countdown</span>
               <span class="rcard-base">Brandy</span>
               <span class="rcard-chev" aria-hidden="true"></span>
             </button></h3>
@@ -1491,7 +1500,7 @@
           <article class="rcard">
             <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
               <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-mask"></use></svg></span>
-              <span class="rcard-name">Banana Cream Pie</span>
+              <span class="rcard-name">Golden Slipper</span>
               <span class="rcard-base">Banana Liqueur</span>
               <span class="rcard-chev" aria-hidden="true"></span>
             </button></h3>
@@ -1517,7 +1526,7 @@
           <article class="rcard">
             <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
               <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-clock"></use></svg></span>
-              <span class="rcard-name">Midnight Kiss</span>
+              <span class="rcard-name">Watermelon Toast</span>
               <span class="rcard-base">Vodka</span>
               <span class="rcard-chev" aria-hidden="true"></span>
             </button></h3>
@@ -1810,7 +1819,7 @@
           <article class="rcard">
             <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
               <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-hat"></use></svg></span>
-              <span class="rcard-name">Butterscotch Dream</span>
+              <span class="rcard-name">Golden Toast</span>
               <span class="rcard-base">Butterscotch Schnapps</span>
               <span class="rcard-chev" aria-hidden="true"></span>
             </button></h3>
@@ -1836,7 +1845,7 @@
           <article class="rcard">
             <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
               <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-firework"></use></svg></span>
-              <span class="rcard-name">Cinnamon Toast</span>
+              <span class="rcard-name">Midnight Spice</span>
               <span class="rcard-base">Cinnamon Schnapps</span>
               <span class="rcard-chev" aria-hidden="true"></span>
             </button></h3>
@@ -1858,7 +1867,7 @@
           <article class="rcard">
             <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
               <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-mask"></use></svg></span>
-              <span class="rcard-name">Waragi Wonder</span>
+              <span class="rcard-name">Kampala Countdown</span>
               <span class="rcard-base">Gin</span>
               <span class="rcard-chev" aria-hidden="true"></span>
             </button></h3>
@@ -1884,7 +1893,7 @@
           <article class="rcard">
             <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
               <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-bottle"></use></svg></span>
-              <span class="rcard-name">Tuaca Toddy</span>
+              <span class="rcard-name">Midnight Toddy</span>
               <span class="rcard-base">Tuaca</span>
               <span class="rcard-chev" aria-hidden="true"></span>
             </button></h3>
@@ -1939,7 +1948,7 @@
           <article class="rcard">
             <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
               <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-coupe"></use></svg></span>
-              <span class="rcard-name">Maraschino Moon</span>
+              <span class="rcard-name">Moonlight Toast</span>
               <span class="rcard-base">Gin</span>
               <span class="rcard-chev" aria-hidden="true"></span>
             </button></h3>
@@ -2120,24 +2129,39 @@
         function setCard(card, open) {
           var head = card.querySelector(".rcard-head");
           var body = card.querySelector(".rcard-body");
+          var wasOpen = card.classList.contains("open");
           head.setAttribute("aria-expanded", open ? "true" : "false");
           body.hidden = !open;
           card.classList.toggle("open", open);
           card.parentNode.classList.toggle("open", open);
+          if (open) {
+            card.classList.remove("closing");
+          } else if (wasOpen && !reduceMotion) {
+            /* soft-bounce settle back into the fan */
+            card.classList.remove("closing");
+            void card.offsetWidth;
+            card.classList.add("closing");
+          }
         }
         Array.prototype.forEach.call(cards, function (card) {
           var head = card.querySelector(".rcard-head");
+          card.addEventListener("animationend", function (e) {
+            if (e.animationName === "cardSettle") card.classList.remove("closing");
+          });
           head.addEventListener("click", function () {
+            /* Toggling a card never moves the page: no programmatic scrolling
+               and no focus jump — the card expands in place and the scroll
+               offset stays exactly where it was. */
             var willOpen = head.getAttribute("aria-expanded") !== "true";
             Array.prototype.forEach.call(cards, function (other) {
               if (other !== card) setCard(other, false);
             });
             setCard(card, willOpen);
-            if (willOpen) {
-              var slot = card.parentNode;
-              requestAnimationFrame(function () {
-                slot.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-              });
+            if (willOpen && !reduceMotion) {
+              var r = card.getBoundingClientRect();
+              burst(r.left + r.width * 0.14, r.top + 16, 13);
+              burst(r.left + r.width * 0.86, r.top + 16, 13);
+              burst(r.left + r.width / 2, r.top + r.height * 0.35, 16);
             }
           });
         });
