@@ -832,6 +832,10 @@
         -webkit-tap-highlight-color: transparent;
       }
       .test-panel button:active { background: #262633; border-color: var(--gold); }
+      /* Time-skip buttons sit two to a row so the panel stays compact. */
+      .test-times { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .test-times button { margin-top: 0; text-align: center; padding: 9px 6px; }
+      .test-times button.test-wide { grid-column: 1 / -1; }
 
       /* ---------- Twinkles & fireworks canvas ---------- */
       #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 80; }
@@ -1569,10 +1573,17 @@
     </div>
     <button type="button" class="test-badge" id="testBadge" aria-label="Countdown test controls" aria-expanded="false" aria-controls="testPanel"><svg class="ic" aria-hidden="true"><use href="#i-clock"></use></svg></button>
     <div class="test-panel" id="testPanel" hidden>
-      <div class="test-panel-title">Countdown tests</div>
-      <button type="button" id="testBigTime">Big-time explosion · 20s</button>
-      <button type="button" id="testMega">Midnight mega explosion</button>
-      <button type="button" id="testCountUp">Preview count-up</button>
+      <div class="test-panel-title">Skip to a time</div>
+      <div class="test-times">
+        <button type="button" data-skip="20:0" data-step="2">8:00 PM</button>
+        <button type="button" data-skip="21:0" data-step="3">9:00 PM</button>
+        <button type="button" data-skip="22:0" data-step="4">10:00 PM</button>
+        <button type="button" data-skip="22:30" data-step="5">10:30 PM</button>
+        <button type="button" data-skip="23:0" data-step="6">11:00 PM</button>
+        <button type="button" data-skip="23:30" data-step="7">11:30 PM</button>
+        <button type="button" data-skip="23:45" data-step="8">11:45 PM</button>
+        <button type="button" class="test-wide" data-skip="24:0" data-step="8">Midnight</button>
+      </div>
       <button type="button" id="testReset">Reset</button>
     </div>
     <div class="wrap">
@@ -3133,6 +3144,10 @@
           cdStep++;
           if (cdEl) cdEl.setAttribute("data-step", String(cdStep));
         }
+        function cdSetStep(n) {
+          cdStep = Math.max(0, Math.min(CD_MAX_STEP, n));
+          if (cdEl) cdEl.setAttribute("data-step", String(cdStep));
+        }
 
         /* Takeover trigger points, in seconds remaining: every 15 min in
            the last hour, every 30 min in the last 2 hours, hourly above. */
@@ -3154,6 +3169,13 @@
         var prevRemaining = null;
         var prevMinStr = null, prevSecStr = null;
         var previewUp = false, previewStart = 0;
+        /* Simulated clock (test panel time-skips): while simOffset is
+           non-zero the engine reads the time as real-now + simOffset, so
+           a skip to a moment on Dec 31 keeps ticking forward in real time
+           from that moment. cdPendingStep is the ratchet step a skip's
+           takeover applies when it ends, in place of the usual +1. */
+        var simOffset = 0;
+        var cdPendingStep = null;
         var cdCurStr = "-- : -- : --", cdCurLabel = "Countdown to midnight";
 
         function showBigTime(live) {
@@ -3193,7 +3215,8 @@
               bigTimeHideTimer = null;
             }, 380);
           }
-          if (wasLive) cdRatchet();
+          if (cdPendingStep !== null) { cdSetStep(cdPendingStep); cdPendingStep = null; }
+          else if (wasLive) cdRatchet();
         }
         if (bigTimeOverlay) bigTimeOverlay.addEventListener("click", hideBigTime);
 
@@ -3235,7 +3258,8 @@
           document.body.classList.remove("celebrating");
           var flash = document.getElementById("celebrationFlash");
           if (flash) flash.classList.remove("play");
-          if (megaLive) { megaLive = false; cdRatchet(); }
+          if (cdPendingStep !== null) { cdSetStep(cdPendingStep); cdPendingStep = null; megaLive = false; }
+          else if (megaLive) { megaLive = false; cdRatchet(); }
         }
         /* The mega explosion ends ONLY from its top bar — taps anywhere
            else on it (and Escape) do nothing. */
@@ -3254,7 +3278,7 @@
           }
         }
         function cdTick() {
-          var now = new Date().getTime();
+          var now = new Date().getTime() + simOffset;
           var realDiff = cdTarget - now;
           if (previewUp) {
             /* Test preview of the after-midnight count-up; the real
@@ -3316,26 +3340,59 @@
         if (testBadge) {
           testBadge.addEventListener("click", function () { setTestPanel(testPanel.hidden); });
         }
-        var testBigTimeBtn = document.getElementById("testBigTime");
-        var testMegaBtn = document.getElementById("testMega");
-        var testCountUpBtn = document.getElementById("testCountUp");
-        var testResetBtn = document.getElementById("testReset");
-        if (testBigTimeBtn) testBigTimeBtn.addEventListener("click", function () { setTestPanel(false); showBigTime(false); });
-        if (testMegaBtn) testMegaBtn.addEventListener("click", function () { setTestPanel(false); showMega(false); });
-        if (testCountUpBtn) testCountUpBtn.addEventListener("click", function () {
-          setTestPanel(false);
-          previewUp = true;
-          previewStart = new Date().getTime();
-        });
-        if (testResetBtn) testResetBtn.addEventListener("click", function () {
-          /* Back to normal live behavior: preview off, any test overlay
-             dismissed without touching the live ratchet step. */
-          setTestPanel(false);
+        /* Time-skip: jump the simulated clock to a moment on Dec 31 and
+           fire that moment's takeover right away. The countdown then
+           keeps running from the simulated time — rolling digits in the
+           last hour, tick pops in the last 15, count-up after a
+           simulated midnight — and when the takeover ends the ratchet
+           lands on the step the night would have reached by then. */
+        function cdSkipTo(hour, min, step) {
+          var simTarget = new Date(2026, 11, 31, hour, min, 0).getTime();
+          simOffset = simTarget - new Date().getTime();
           previewUp = false;
+          /* Any takeover already up is dismissed silently (no ratchet),
+             then this moment's takeover fires as a live one carrying
+             its pending ratchet step. */
+          cdPendingStep = null;
           bigTimeLive = false;
           hideBigTime();
           megaLive = false;
           hideMega();
+          prevRemaining = (cdTarget - simTarget) / 1000;
+          prevMinStr = null;
+          prevSecStr = null;
+          cdPendingStep = step;
+          cdTick();
+          if (simTarget >= cdTarget) showMega(true);
+          else showBigTime(true);
+        }
+        var skipBtns = testPanel ? testPanel.querySelectorAll("[data-skip]") : [];
+        for (var sbi = 0; sbi < skipBtns.length; sbi++) {
+          (function (btn) {
+            btn.addEventListener("click", function () {
+              setTestPanel(false);
+              var parts = btn.getAttribute("data-skip").split(":");
+              cdSkipTo(parseInt(parts[0], 10), parseInt(parts[1], 10), parseInt(btn.getAttribute("data-step"), 10));
+            });
+          })(skipBtns[sbi]);
+        }
+        var testResetBtn = document.getElementById("testReset");
+        if (testResetBtn) testResetBtn.addEventListener("click", function () {
+          /* Back to true live behavior: simulated clock and ratchet
+             cleared entirely, any open takeover dismissed. */
+          setTestPanel(false);
+          simOffset = 0;
+          previewUp = false;
+          cdPendingStep = null;
+          bigTimeLive = false;
+          hideBigTime();
+          megaLive = false;
+          hideMega();
+          cdSetStep(0);
+          prevRemaining = null;
+          prevMinStr = null;
+          prevSecStr = null;
+          cdTick();
         });
 
         /* ----- Twinkling sparkles ----- */
