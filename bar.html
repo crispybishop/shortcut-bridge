@@ -2476,7 +2476,14 @@
         /* ----- Menu index cards: tap to bring to front & expand ----- */
         var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         var cards = document.querySelectorAll(".rcard");
+        /* The featured Passion Fruit Margarita signature card is always
+           fully expanded: it never collapses, on tap or when another
+           card opens. */
+        function isSignature(card) {
+          return card.classList.contains("featured");
+        }
         function setCard(card, open) {
+          if (!open && isSignature(card)) return;
           var head = card.querySelector(".rcard-head");
           var body = card.querySelector(".rcard-body");
           var wasOpen = card.classList.contains("open");
@@ -2494,16 +2501,28 @@
           }
         }
         /* Open one card in place (closing every other, per the fan's
-           one-open-at-a-time rule) with the usual sparkle bursts. Shared by
+           one-open-at-a-time rule — the signature card is exempt and
+           always stays open) with the usual sparkle bursts. Shared by
            the card tap handler and the Bartender's Choice randomizer.
            Never scrolls and never moves focus. */
         function openCard(card) {
+          if (isSignature(card)) {
+            /* Signature card: already open and always stays open — a tap
+               (or a randomizer pick) only fires the sparkle bursts. */
+            if (!reduceMotion) {
+              var sr = card.getBoundingClientRect();
+              burst(sr.left + sr.width * 0.14, sr.top + 16, 13);
+              burst(sr.left + sr.width * 0.86, sr.top + 16, 13);
+              burst(sr.left + sr.width / 2, sr.top + sr.height * 0.35, 16);
+            }
+            return;
+          }
           /* First interaction ends the featured card's load state, so its
              open/close animations behave like every other card from then on. */
           var preOpen = document.querySelector(".card-slot.pre-open");
           if (preOpen) preOpen.classList.remove("pre-open");
           Array.prototype.forEach.call(cards, function (other) {
-            if (other !== card) setCard(other, false);
+            if (other !== card && !isSignature(other)) setCard(other, false);
           });
           if (card.classList.contains("open")) {
             /* Already open: restart the springy pop in place without
@@ -2532,6 +2551,12 @@
             /* Toggling a card never moves the page: no programmatic scrolling
                and no focus jump — the card expands in place and the scroll
                offset stays exactly where it was. */
+            if (isSignature(card)) {
+              /* Signature card never collapses: tapping it only sparkles
+                 and it stays fully expanded. */
+              openCard(card);
+              return;
+            }
             var willOpen = head.getAttribute("aria-expanded") !== "true";
             if (willOpen) {
               openCard(card);
