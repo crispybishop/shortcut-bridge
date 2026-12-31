@@ -285,6 +285,45 @@
         18% { opacity: 0.9; }
         100% { opacity: 0; }
       }
+      /* Frosted halo directly behind the banner text: sized to the words,
+         edges feathered away with a radial mask so it melts into the page
+         and never reads as a rectangle. Fades/scales in lockstep with the
+         banner via the matching keyframes below. */
+      .celebration-blur {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        z-index: 85;
+        width: max-content;
+        max-width: 94vw;
+        padding: 0.22em 0.5em;
+        text-align: center;
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        transform: translate(-50%, -50%);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2.7rem, 9vw, 6.8rem);
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+        color: transparent;
+        border-radius: 999px;
+        background: rgba(8, 8, 13, 0.2);
+        -webkit-backdrop-filter: blur(10px) saturate(1.15);
+        backdrop-filter: blur(10px) saturate(1.15);
+        -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 46%, rgba(0, 0, 0, 0.55) 62%, transparent 76%);
+        mask-image: radial-gradient(ellipse at 50% 50%, #000 46%, rgba(0, 0, 0, 0.55) 62%, transparent 76%);
+      }
+      .celebration-blur.play { animation: bannerBlurSync 3.2s ease-in-out 1 both; }
+      @keyframes bannerBlurSync {
+        0% { opacity: 0; visibility: visible; transform: translate(-50%, -50%) scale(0.55) rotate(-2deg); }
+        14% { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1.08) rotate(0.6deg); }
+        24% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+        78% { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1.03) rotate(0deg); }
+        100% { opacity: 0; visibility: hidden; transform: translate(-50%, -50%) scale(1.12) rotate(0deg); }
+      }
       .celebration-banner {
         position: fixed;
         left: 50%;
@@ -812,13 +851,13 @@
         .frame .f-tr, .frame .f-br { right: 26px; }
         .cheers-btn { font-size: 2rem; padding: 18px 38px; min-height: 86px; gap: 13px; }
         .cheers-btn .ic { width: 36px; height: 36px; }
-        .celebration-banner { white-space: normal; }
+        .celebration-banner, .celebration-blur { white-space: normal; }
       }
       @media (prefers-reduced-motion: reduce) {
         .rcard-chev { transition: none; }
         .mh-ic, .countdown, .twinkles span, .card-slot.open .rcard, .card-slot.open .rcard::after, .rcard.closing,
         .foot .garland > span, .frame .fic, .food-tab, .cheers-btn, .cheers-btn.clinking .ic,
-        .celebration-flash.play, .celebration-banner.play,
+        .celebration-flash.play, .celebration-blur.play, .celebration-banner.play,
         body.celebrating .mh-ic, body.celebrating .frame .fic, body.celebrating .masthead .flourish .fic,
         body.celebrating .foot .garland > span, body.celebrating h2 .h2-ic, body.celebrating .rcard { animation: none; }
         .food-panel, .food-backdrop, .food-tab .tab-chev { transition: none; }
@@ -924,6 +963,7 @@
 
     <canvas id="fx" aria-hidden="true"></canvas>
     <div class="celebration-flash" id="celebrationFlash" aria-hidden="true"></div>
+    <div class="celebration-blur" id="celebrationBlur" aria-hidden="true">Happy New Year!</div>
     <div class="celebration-banner" id="celebrationBanner" aria-hidden="true">Happy New Year!</div>
     <button type="button" class="food-tab" id="foodTab" aria-expanded="false" aria-controls="foodPanel"><svg class="ic" aria-hidden="true"><use href="#i-hat"></use></svg> Show Me The Food! <span class="tab-chev" aria-hidden="true"></span></button>
     <div class="food-backdrop" id="foodBackdrop"></div>
@@ -2459,6 +2499,7 @@
         var cheersBtn = document.getElementById("cheersBtn");
         var clinkPair = document.getElementById("clinkPair");
         var celebrationFlash = document.getElementById("celebrationFlash");
+        var celebrationBlur = document.getElementById("celebrationBlur");
         var celebrationBanner = document.getElementById("celebrationBanner");
         var celebrationTimers = [];
         function endCelebration() {
@@ -2466,6 +2507,7 @@
           celebrationTimers = [];
           document.body.classList.remove("celebrating");
           if (celebrationFlash) celebrationFlash.classList.remove("play");
+          if (celebrationBlur) celebrationBlur.classList.remove("play");
           if (celebrationBanner) celebrationBanner.classList.remove("play");
           cheersBtn.classList.remove("gentle");
         }
@@ -2489,6 +2531,7 @@
           var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
           document.body.classList.add("celebrating");
           if (celebrationFlash) celebrationFlash.classList.add("play");
+          if (celebrationBlur) celebrationBlur.classList.add("play");
           if (celebrationBanner) celebrationBanner.classList.add("play");
           confettiBurst(cx, cy - 10);
           confettiCannon("left");
