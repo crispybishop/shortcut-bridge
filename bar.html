@@ -47,7 +47,6 @@
         margin: 0;
         touch-action: manipulation;
         background:
-          linear-gradient(to bottom, rgba(0, 0, 0, 0.62) 0, transparent 110px, transparent calc(100% - 110px), rgba(0, 0, 0, 0.62) 100%),
           radial-gradient(1100px 480px at 85% -80px, rgba(226, 164, 88, 0.14), transparent 60%),
           radial-gradient(900px 420px at 8% -60px, rgba(201, 204, 216, 0.1), transparent 60%),
           var(--bg);
@@ -58,8 +57,7 @@
         padding: 20px 16px calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         overflow-anchor: none;
       }
-      /* The frame wraps the whole page: the visible page ends at this border,
-         and the midnight background fades out to the screen edges beyond it. */
+      /* The frame wraps the whole page: the visible page ends at this border. */
       .wrap {
         max-width: 1400px;
         margin: 0 auto;
@@ -237,31 +235,113 @@
         text-shadow: 0 0 20px rgba(226, 164, 88, 0.4);
       }
       @keyframes cdPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.78; } }
-      .cheers-zone { position: relative; margin-top: 20px; }
+      .cheers-zone { position: relative; margin-top: 30px; }
       .cheers-btn {
         display: inline-flex;
         align-items: center;
-        gap: 10px;
+        justify-content: center;
+        gap: 18px;
         font-family: Georgia, "Times New Roman", serif;
-        font-size: 1.18rem;
+        font-size: clamp(2.1rem, 5vw, 3.4rem);
         font-weight: 700;
         letter-spacing: 0.03em;
+        line-height: 1.1;
         color: #2a1c07;
         background: linear-gradient(120deg, var(--gold-bright) 0%, var(--gold) 52%, var(--silver) 135%);
-        border: 1px solid #8a6a25;
+        border: 2px solid #8a6a25;
         border-radius: 999px;
-        padding: 12px 30px;
-        min-height: 52px;
+        padding: 24px 68px;
+        min-height: 104px;
+        max-width: 94%;
         cursor: pointer;
-        box-shadow: 0 8px 22px rgba(226, 164, 88, 0.35);
+        box-shadow: 0 12px 30px rgba(226, 164, 88, 0.45), 0 0 26px rgba(247, 224, 142, 0.35);
+        animation: cheersGlow 2.2s ease-in-out infinite;
         -webkit-tap-highlight-color: transparent;
       }
-      .cheers-btn .ic { width: 25px; height: 25px; color: #5c430c; }
+      .cheers-btn .ic { width: 46px; height: 46px; flex: 0 0 auto; color: #5c430c; }
       .cheers-btn:active { transform: scale(0.96); }
+      @keyframes cheersGlow {
+        0%, 100% { box-shadow: 0 12px 30px rgba(226, 164, 88, 0.45), 0 0 22px rgba(247, 224, 142, 0.3); }
+        50% { box-shadow: 0 16px 44px rgba(226, 164, 88, 0.75), 0 0 52px rgba(247, 224, 142, 0.65); }
+      }
+      .cheers-btn.gentle { animation: gentleGlow 1.6s ease-in-out 2; }
+      @keyframes gentleGlow {
+        0%, 100% { box-shadow: 0 12px 30px rgba(226, 164, 88, 0.45), 0 0 22px rgba(247, 224, 142, 0.3); }
+        50% { box-shadow: 0 14px 38px rgba(226, 164, 88, 0.7), 0 0 46px rgba(247, 224, 142, 0.6); }
+      }
+
+      /* ---------- Full-page celebration (Cheers explosion) ---------- */
+      .celebration-flash {
+        position: fixed;
+        inset: 0;
+        z-index: 84;
+        pointer-events: none;
+        opacity: 0;
+        background: radial-gradient(circle at 50% 42%, rgba(247, 224, 142, 0.85) 0%, rgba(232, 196, 118, 0.45) 38%, rgba(201, 204, 216, 0.3) 62%, transparent 82%);
+      }
+      .celebration-flash.play { animation: flashPop 0.9s ease-out 1 both; }
+      @keyframes flashPop {
+        0% { opacity: 0; }
+        18% { opacity: 0.9; }
+        100% { opacity: 0; }
+      }
+      .celebration-banner {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        z-index: 86;
+        width: max-content;
+        max-width: 94vw;
+        text-align: center;
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        transform: translate(-50%, -50%);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2.7rem, 9vw, 6.8rem);
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+        background: linear-gradient(100deg, #b97c2e 0%, var(--gold-bright) 28%, var(--silver-bright) 52%, var(--silver) 70%, #c9902e 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 4px 22px rgba(226, 164, 88, 0.55)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
+      }
+      .celebration-banner.play { animation: bannerFlourish 3.2s ease-in-out 1 both; }
+      @keyframes bannerFlourish {
+        0% { opacity: 0; visibility: visible; transform: translate(-50%, -50%) scale(0.55) rotate(-2deg); }
+        14% { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1.08) rotate(0.6deg); }
+        24% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+        78% { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1.03) rotate(0deg); }
+        100% { opacity: 0; visibility: hidden; transform: translate(-50%, -50%) scale(1.12) rotate(0deg); }
+      }
+      body.celebrating .mh-ic,
+      body.celebrating .frame .fic,
+      body.celebrating .masthead .flourish .fic,
+      body.celebrating .foot .garland > span,
+      body.celebrating h2 .h2-ic { animation: partyBounce 0.55s ease-in-out infinite; }
+      body.celebrating .foot .garland > span:nth-child(2n),
+      body.celebrating .mh-ic:nth-of-type(2n) { animation-delay: -0.18s; }
+      body.celebrating .foot .garland > span:nth-child(3n) { animation-delay: -0.34s; }
+      @keyframes partyBounce {
+        0%, 100% { transform: rotate(var(--rot, 0deg)) translateY(0) scale(1); }
+        35% { transform: rotate(calc(var(--rot, 0deg) - 7deg)) translateY(-13px) scale(1.14); }
+        70% { transform: rotate(calc(var(--rot, 0deg) + 6deg)) translateY(-4px) scale(1.06); }
+      }
+      body.celebrating .rcard { animation: cardWiggle 0.5s ease-in-out infinite; }
+      body.celebrating .card-slot:nth-child(2n) .rcard { animation-delay: -0.16s; }
+      body.celebrating .card-slot:nth-child(3n) .rcard { animation-delay: -0.32s; }
+      @keyframes cardWiggle {
+        0%, 100% { transform: rotate(0deg) translateY(0); }
+        25% { transform: rotate(-1.3deg) translateY(-4px); }
+        75% { transform: rotate(1.3deg) translateY(-4px); }
+      }
       .cheers-btn.clinking .ic { animation: clinkWig 0.5s ease; }
       @keyframes clinkWig { 0% { transform: rotate(0deg); } 30% { transform: rotate(-18deg); } 60% { transform: rotate(12deg); } 100% { transform: rotate(0deg); } }
-      .clink-pair { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); width: 136px; height: 54px; pointer-events: none; opacity: 0; }
-      .clink-pair .cp { position: absolute; top: 6px; width: 46px; height: 46px; }
+      .clink-pair { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); width: 184px; height: 72px; pointer-events: none; opacity: 0; }
+      .clink-pair .cp { position: absolute; top: 6px; width: 60px; height: 60px; }
       .clink-pair .cp .ic { width: 100%; height: 100%; }
       .clink-pair .cp-l { left: 8px; }
       .clink-pair .cp-r { right: 8px; }
@@ -538,6 +618,64 @@
         box-shadow: inset 5px 0 0 var(--amber-deep), inset 0 0 0 1px rgba(185, 124, 46, 0.35);
         background: linear-gradient(to bottom, #fdf3d3, #f9edbe);
       }
+
+      /* ---------- Featured signature card (Passion Fruit Margarita) ---------- */
+      /* Pulled out of the Classics fan: sits above it with clear space all
+         around, a double gold border, a soft gold glow, and a ribbon tag. */
+      .card-slot.sig-slot {
+        margin: 34px -10px 44px;
+        z-index: 5;
+      }
+      .card-slot.sig-slot::before,
+      .card-slot.sig-slot::after { display: none; }
+      .card-slot.sig-slot .rcard { transform: none; }
+      .card-slot.sig-slot.open { z-index: 60; }
+      /* The featured card starts expanded on load; suppress the pop until
+         the first tap so it doesn't animate on page load. */
+      .card-slot.pre-open .rcard { animation: none; }
+      .rcard.featured {
+        overflow: visible;
+        border: 2px solid var(--amber-deep);
+        border-radius: 9px;
+        box-shadow:
+          inset 0 0 0 2px var(--paper-hi),
+          inset 0 0 0 4px rgba(185, 124, 46, 0.6),
+          0 18px 38px rgba(0, 0, 0, 0.5),
+          0 0 36px rgba(232, 196, 118, 0.42);
+      }
+      .card-slot.open .rcard.featured {
+        box-shadow:
+          inset 0 0 0 2px var(--paper-hi),
+          inset 0 0 0 4px rgba(185, 124, 46, 0.6),
+          0 26px 48px rgba(0, 0, 0, 0.6),
+          0 0 46px rgba(232, 196, 118, 0.55);
+      }
+      .card-slot.open .rcard.featured::after { border-radius: 9px; }
+      .rcard.featured .rcard-head {
+        border-radius: 7px 7px 0 0;
+        min-height: 94px;
+        padding: 20px 26px 34px;
+      }
+      .rcard.featured .rcard-body { border-radius: 0 0 7px 7px; padding: 18px 28px 24px; }
+      .rcard.featured .rcard-name { font-size: 1.78rem; }
+      .rcard.featured .rcard-ic .ic { width: 26px; height: 26px; }
+      .rcard.featured .rcard-base { font-size: 0.92rem; margin-top: 10px; }
+      .sig-ribbon {
+        position: absolute;
+        top: -14px;
+        right: 24px;
+        z-index: 6;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #2a1c07;
+        background: linear-gradient(120deg, var(--gold-bright) 0%, var(--gold) 60%, var(--amber) 100%);
+        border: 1px solid #8a6a25;
+        border-radius: 999px;
+        padding: 5px 14px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), 0 0 16px rgba(232, 196, 118, 0.55);
+      }
       .rcard-ic { flex: 0 0 auto; display: inline-flex; color: var(--ink-amber); opacity: 0.9; margin-top: 3px; }
       .rcard-ic .ic { width: 21px; height: 21px; }
       .rcard-name {
@@ -664,13 +802,25 @@
         .rcard-ic .ic { width: 18px; height: 18px; }
         .rcard-chev { margin-top: 5px; }
         .rcard-body { padding: 12px 16px 18px; }
+        .card-slot.sig-slot { margin: 26px -4px 32px; }
+        .rcard.featured .rcard-head { min-height: 82px; padding: 16px 18px 28px; }
+        .rcard.featured .rcard-name { font-size: 1.38rem; }
+        .rcard.featured .rcard-body { padding: 14px 20px 20px; }
+        .rcard.featured .rcard-base { margin-top: 6px; }
+        .sig-ribbon { right: 14px; font-size: 0.72rem; padding: 4px 11px; }
         .frame .f-tl, .frame .f-bl { left: 26px; }
         .frame .f-tr, .frame .f-br { right: 26px; }
+        .cheers-btn { font-size: 2rem; padding: 18px 38px; min-height: 86px; gap: 13px; }
+        .cheers-btn .ic { width: 36px; height: 36px; }
+        .celebration-banner { white-space: normal; }
       }
       @media (prefers-reduced-motion: reduce) {
         .rcard-chev { transition: none; }
         .mh-ic, .countdown, .twinkles span, .card-slot.open .rcard, .card-slot.open .rcard::after, .rcard.closing,
-        .foot .garland > span, .frame .fic, .food-tab, .cheers-btn.clinking .ic { animation: none; }
+        .foot .garland > span, .frame .fic, .food-tab, .cheers-btn, .cheers-btn.clinking .ic,
+        .celebration-flash.play, .celebration-banner.play,
+        body.celebrating .mh-ic, body.celebrating .frame .fic, body.celebrating .masthead .flourish .fic,
+        body.celebrating .foot .garland > span, body.celebrating h2 .h2-ic, body.celebrating .rcard { animation: none; }
         .food-panel, .food-backdrop, .food-tab .tab-chev { transition: none; }
       }
     </style>
@@ -773,6 +923,8 @@
     </svg>
 
     <canvas id="fx" aria-hidden="true"></canvas>
+    <div class="celebration-flash" id="celebrationFlash" aria-hidden="true"></div>
+    <div class="celebration-banner" id="celebrationBanner" aria-hidden="true">Happy New Year!</div>
     <button type="button" class="food-tab" id="foodTab" aria-expanded="false" aria-controls="foodPanel"><svg class="ic" aria-hidden="true"><use href="#i-hat"></use></svg> Show Me The Food! <span class="tab-chev" aria-hidden="true"></span></button>
     <div class="food-backdrop" id="foodBackdrop"></div>
     <section class="food-panel" id="foodPanel" aria-hidden="true" aria-label="Party food menu">
@@ -831,36 +983,35 @@
             <div class="menu-cols">
         <section class="menu-col">
           <h2><span class="h2-ic ic-gold" aria-hidden="true"><svg class="ic"><use href="#i-glasses"></use></svg></span> Classics <span class="h2-ic ic-silver" aria-hidden="true"><svg class="ic"><use href="#i-coupe"></use></svg></span></h2>
+          <div class="card-slot sig-slot open pre-open">
+            <article class="rcard signature featured open">
+              <span class="sig-ribbon">★ Signature</span>
+              <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="true">
+                <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-bottle"></use></svg></span>
+                <span class="rcard-name">Passion Fruit Margarita</span>
+                <span class="rcard-base">Tequila</span>
+                <span class="rcard-chev" aria-hidden="true"></span>
+              </button></h3>
+              <div class="rcard-body">
+                <div class="pills">
+                  <span class="pill">needs fresh: passion fruit juice</span>
+                  <span class="pill">needs fresh: lime</span>
+                </div>
+                <ul class="ingredients">
+                  <li><span>Cazadores Reposado</span><span class="amt">2 oz</span></li>
+                  <li><span>Hiram Walker Triple Sec</span><span class="amt">1 oz</span></li>
+                  <li><span>Passion fruit juice</span><span class="amt">1½ oz</span></li>
+                  <li><span>Fresh lime juice</span><span class="amt">¾ oz</span></li>
+                  <li><span>Madhava agave</span><span class="amt">½ oz</span></li>
+                </ul>
+                <div class="serve">
+                  <p><span class="lbl">Glass:</span> Rocks glass, Tajín rim, over ice</p>
+                  <p><span class="lbl">Method:</span> Shake with ice · batch ×10 for the pitcher</p>
+                </div>
+              </div>
+            </article>
+          </div>
           <div class="menu-stack">
-
-        <div class="card-slot">
-          <article class="rcard signature">
-            <h3 class="rcard-h"><button type="button" class="rcard-head" aria-expanded="false">
-              <span class="rcard-ic" aria-hidden="true"><svg class="ic"><use href="#i-bottle"></use></svg></span>
-              <span class="rcard-name">Passion Fruit Margarita</span>
-              <span class="rcard-base">Tequila</span>
-              <span class="rcard-chev" aria-hidden="true"></span>
-            </button></h3>
-            <div class="rcard-body" hidden>
-              <p class="tagline">Paula's batch · the night's signature</p>
-              <div class="pills">
-                <span class="pill">needs fresh: passion fruit juice</span>
-                <span class="pill">needs fresh: lime</span>
-              </div>
-              <ul class="ingredients">
-                <li><span>Cazadores Reposado</span><span class="amt">2 oz</span></li>
-                <li><span>Hiram Walker Triple Sec</span><span class="amt">1 oz</span></li>
-                <li><span>Passion fruit juice</span><span class="amt">1½ oz</span></li>
-                <li><span>Fresh lime juice</span><span class="amt">¾ oz</span></li>
-                <li><span>Madhava agave</span><span class="amt">½ oz</span></li>
-              </ul>
-              <div class="serve">
-                <p><span class="lbl">Glass:</span> Rocks glass, Tajín rim, over ice</p>
-                <p><span class="lbl">Method:</span> Shake with ice · batch ×10 for the pitcher</p>
-              </div>
-            </div>
-          </article>
-        </div>
 
         <div class="card-slot">
           <article class="rcard">
@@ -2154,6 +2305,10 @@
                and no focus jump — the card expands in place and the scroll
                offset stays exactly where it was. */
             var willOpen = head.getAttribute("aria-expanded") !== "true";
+            /* First tap anywhere ends the featured card's load state, so its
+               open/close animations behave like every other card from then on. */
+            var preOpen = document.querySelector(".card-slot.pre-open");
+            if (preOpen) preOpen.classList.remove("pre-open");
             Array.prototype.forEach.call(cards, function (other) {
               if (other !== card) setCard(other, false);
             });
@@ -2259,6 +2414,34 @@
           }
           fxRun();
         }
+        function confettiCannon(side) {
+          var colors = FX_GOLD.concat(FX_SILVER, ["#eed9a0"]);
+          var fromLeft = side === "left";
+          var x0 = fromLeft ? 4 : window.innerWidth - 4;
+          var y0 = window.innerHeight + 6;
+          for (var i = 0; i < 130; i++) {
+            var dir = fromLeft ? 1 : -1;
+            fxParts.push({ x: x0, y: y0, vx: dir * (3.5 + Math.random() * 8.5), vy: -(11 + Math.random() * 8), grav: 0.17, drag: 0.988, life: 130 + Math.random() * 80, size: 2.4 + Math.random() * 2.8, color: colors[(Math.random() * colors.length) | 0], confetti: true, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3 });
+          }
+          fxRun();
+        }
+        function confettiRain() {
+          var colors = FX_GOLD.concat(FX_SILVER, ["#eed9a0"]);
+          for (var i = 0; i < 150; i++) {
+            fxParts.push({ x: Math.random() * window.innerWidth, y: -12 - Math.random() * window.innerHeight * 0.35, vx: (Math.random() - 0.5) * 1.6, vy: 1 + Math.random() * 2.4, grav: 0.045, drag: 0.995, life: 170 + Math.random() * 90, size: 2.2 + Math.random() * 2.6, color: colors[(Math.random() * colors.length) | 0], confetti: true, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.25 });
+          }
+          fxRun();
+        }
+        function fireworkBarrage() {
+          var w = window.innerWidth, h = window.innerHeight;
+          for (var i = 0; i < 16; i++) {
+            (function (delay) {
+              celebrationTimers.push(setTimeout(function () {
+                burst(40 + Math.random() * (w - 80), 30 + Math.random() * h * 0.72, 46 + ((Math.random() * 26) | 0));
+              }, delay));
+            })(i * 150 + Math.random() * 90);
+          }
+        }
         if (!reduceMotion) {
           (function scheduleFx() {
             setTimeout(function () {
@@ -2272,23 +2455,53 @@
           });
         }
 
-        /* ----- Cheers! ----- */
+        /* ----- Cheers! — full-page celebration ----- */
         var cheersBtn = document.getElementById("cheersBtn");
         var clinkPair = document.getElementById("clinkPair");
+        var celebrationFlash = document.getElementById("celebrationFlash");
+        var celebrationBanner = document.getElementById("celebrationBanner");
+        var celebrationTimers = [];
+        function endCelebration() {
+          celebrationTimers.forEach(function (t) { clearTimeout(t); });
+          celebrationTimers = [];
+          document.body.classList.remove("celebrating");
+          if (celebrationFlash) celebrationFlash.classList.remove("play");
+          if (celebrationBanner) celebrationBanner.classList.remove("play");
+          cheersBtn.classList.remove("gentle");
+        }
         cheersBtn.addEventListener("click", function () {
+          /* Restart cleanly if pressed again mid-celebration. Never scrolls,
+             never focuses anything: the page stays exactly where it was. */
+          endCelebration();
           cheersBtn.classList.remove("clinking");
           clinkPair.classList.remove("play");
           void cheersBtn.offsetWidth;
           cheersBtn.classList.add("clinking");
           clinkPair.classList.add("play");
-          setTimeout(function () { clinkPair.classList.remove("play"); }, 950);
-          if (!reduceMotion) {
-            var r = cheersBtn.getBoundingClientRect();
-            var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-            confettiBurst(cx, cy - 10);
-            burst(cx - 140, cy - 90, 36);
-            burst(cx + 140, cy - 90, 36);
+          celebrationTimers.push(setTimeout(function () { clinkPair.classList.remove("play"); }, 950));
+          if (reduceMotion) {
+            /* Gentle version: a soft glow pulse on the button, no barrage. */
+            cheersBtn.classList.add("gentle");
+            celebrationTimers.push(setTimeout(endCelebration, 3300));
+            return;
           }
+          var r = cheersBtn.getBoundingClientRect();
+          var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+          document.body.classList.add("celebrating");
+          if (celebrationFlash) celebrationFlash.classList.add("play");
+          if (celebrationBanner) celebrationBanner.classList.add("play");
+          confettiBurst(cx, cy - 10);
+          confettiCannon("left");
+          confettiCannon("right");
+          celebrationTimers.push(setTimeout(function () { confettiCannon("left"); confettiCannon("right"); }, 420));
+          celebrationTimers.push(setTimeout(confettiRain, 260));
+          celebrationTimers.push(setTimeout(confettiRain, 1150));
+          burst(cx - 140, cy - 90, 36);
+          burst(cx + 140, cy - 90, 36);
+          fireworkBarrage();
+          /* Settle back to normal; every overlay is pointer-events:none, so
+             nothing ever blocks taps, during or after the celebration. */
+          celebrationTimers.push(setTimeout(endCelebration, 3300));
         });
 
         /* ----- Food pull-down panel ----- */
