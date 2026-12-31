@@ -1639,6 +1639,7 @@
         <button type="button" class="test-wide" data-skip="24:0" data-step="8">Midnight</button>
       </div>
       <button type="button" id="testReset">Reset</button>
+      <button type="button" id="testRefresh">↻ Refresh page</button>
     </div>
     <div class="wrap">
       <div class="twinkles" id="twinkles" aria-hidden="true"></div>
@@ -3460,6 +3461,12 @@
             });
           })(skipBtns[sbi]);
         }
+        var testRefreshBtn = document.getElementById("testRefresh");
+        if (testRefreshBtn) testRefreshBtn.addEventListener("click", function () {
+          /* Full page reload — for full-screen (Home Screen) mode on the
+             iPad, where there is no browser refresh button. */
+          location.reload();
+        });
         var testResetBtn = document.getElementById("testReset");
         if (testResetBtn) testResetBtn.addEventListener("click", function () {
           /* Back to true live behavior: simulated clock and ratchet
