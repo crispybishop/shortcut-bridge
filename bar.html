@@ -372,6 +372,15 @@
         50% { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 46px rgba(232, 196, 118, 0.6), inset 0 0 26px rgba(232, 196, 118, 0.2); }
       }
       .choice-btn.rolling .ic { animation: diceRoll 0.55s ease; }
+      /* Spin phase: while the slot wheel clicks wind down, the button's
+         dice tumbles continuously so the spin reads as in progress. */
+      .choice-btn.spinning { cursor: wait; }
+      .choice-btn.spinning .ic { animation: diceSpin 0.7s linear infinite; }
+      @keyframes diceSpin {
+        0% { transform: rotate(0deg) scale(1); }
+        50% { transform: rotate(180deg) scale(1.18); }
+        100% { transform: rotate(360deg) scale(1); }
+      }
       @keyframes diceRoll {
         0% { transform: rotate(0deg) scale(1); }
         35% { transform: rotate(-24deg) scale(1.25); }
@@ -1556,6 +1565,8 @@
     <canvas id="fx" aria-hidden="true"></canvas>
     <audio id="fireworksAudio" src="fireworks-berlin.mp3" preload="auto" aria-hidden="true"></audio>
     <audio id="slotAudio" src="slot-payout.mp3" preload="auto" aria-hidden="true"></audio>
+    <audio id="wheelAudio" src="slot-wheel.mp3" preload="auto" aria-hidden="true"></audio>
+    <audio id="clinkAudio" src="clink.mp3" preload="auto" aria-hidden="true"></audio>
     <div class="celebration-flash" id="celebrationFlash" aria-hidden="true"></div>
     <div class="celebration-blur" id="celebrationBlur" aria-hidden="true">Cheers to 2027!</div>
     <div class="celebration-banner" id="celebrationBanner" aria-hidden="true">Cheers to 2027!</div>
@@ -3574,6 +3585,7 @@
             return;
           }
           playFireworksSound(false);
+          playClinkSound();
           var r = cheersBtn.getBoundingClientRect();
           var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
           document.body.classList.add("celebrating");
@@ -3595,13 +3607,17 @@
         });
 
         /* ----- Celebration sounds (real audio files) -----
-           Two clips live next to this page and load by relative path:
+           Clips live next to this page and load by relative path:
            fireworks-berlin.mp3 for the Cheers blast and the midnight
-           mega explosion, slot-payout.mp3 for Bartender's Choice. If a
-           file fails to load, that sound simply plays nothing -- there
-           is no synthesized fallback, and there is no cheer sound. */
+           mega explosion, clink.mp3 alongside the Cheers blast,
+           slot-wheel.mp3 for the Bartender's Choice spin and
+           slot-payout.mp3 for its reveal. If a file fails to load,
+           that sound simply plays nothing -- there is no synthesized
+           fallback, and there is no cheer sound. */
         var fireworksAudio = document.getElementById("fireworksAudio");
         var slotAudio = document.getElementById("slotAudio");
+        var wheelAudio = document.getElementById("wheelAudio");
+        var clinkAudio = document.getElementById("clinkAudio");
         /* Fireworks: one pass for the Cheers blast; looped for as long
            as the midnight mega barrage runs. */
         function playFireworksSound(loop) {
@@ -3630,6 +3646,26 @@
             if (p && p.catch) p.catch(function () {});
           } catch (e) {}
         }
+        /* Slot wheel: clicks that slow down over ~2.75s, played as the
+           spin phase before the pick is revealed. */
+        function playWheelSound() {
+          if (!wheelAudio) return;
+          try {
+            wheelAudio.currentTime = 0;
+            var p = wheelAudio.play();
+            if (p && p.catch) p.catch(function () {});
+          } catch (e) {}
+        }
+        /* Cheers clink: a single wine-glass clink with its tail, played
+           together with the fireworks blast. */
+        function playClinkSound() {
+          if (!clinkAudio) return;
+          try {
+            clinkAudio.currentTime = 0;
+            var p = clinkAudio.play();
+            if (p && p.catch) p.catch(function () {});
+          } catch (e) {}
+        }
 
         /* ----- Bartender's Choice — random drink, front and center ----- */
         var choiceBtn = document.getElementById("choiceBtn");
@@ -3639,6 +3675,8 @@
         var choiceMount = document.getElementById("choiceMount");
         var choiceOpen = false;
         var choiceHideTimer = null;
+        var choiceSpinning = false;
+        var choiceSpinTimer = null;
         /* Build a presentation copy of a fan card for the overlay: fully
            expanded, its toggle head swapped for a static header (no chevron,
            no fan ribbon), so the overlay shows the full recipe and nothing
@@ -3696,16 +3734,30 @@
           }, 300);
         }
         choiceBtn.addEventListener("click", function () {
-          /* Pick from all 48 cards across both columns (the featured
-             signature card included) and present the pick front and center
-             on the overlay card. The fan is left exactly as it was and the
+          /* Spin first: slot-wheel.mp3 plays its clicks winding down
+             over ~2.75s while the button's dice tumbles. The pick --
+             from all 48 cards across both columns (the featured
+             signature card included) -- is revealed in the overlay
+             right as the clicks settle (~2.7s), with the payout clip
+             landing on the reveal. Taps during the spin are ignored,
+             and the overlay keeps its usual dismiss behavior once the
+             pick is shown. The fan is left exactly as it was and the
              page never scrolls. */
-          playSlotSound();
+          if (choiceSpinning) return;
+          choiceSpinning = true;
           var pick = cards[(Math.random() * cards.length) | 0];
-          showChoice(pick);
-          choiceBtn.classList.remove("rolling");
-          void choiceBtn.offsetWidth;
-          choiceBtn.classList.add("rolling");
+          playWheelSound();
+          choiceBtn.classList.add("spinning");
+          choiceSpinTimer = setTimeout(function () {
+            choiceSpinTimer = null;
+            choiceSpinning = false;
+            choiceBtn.classList.remove("spinning");
+            playSlotSound();
+            showChoice(pick);
+            choiceBtn.classList.remove("rolling");
+            void choiceBtn.offsetWidth;
+            choiceBtn.classList.add("rolling");
+          }, 2700);
         });
         choiceClose.addEventListener("click", hideChoice);
         choiceBackdrop.addEventListener("click", hideChoice);
