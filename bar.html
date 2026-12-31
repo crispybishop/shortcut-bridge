@@ -111,7 +111,9 @@
       .frame .fic { position: absolute; opacity: 0.75; }
       .frame .fic .ic { width: 20px; height: 20px; }
       .frame .f-tl { top: 12px; left: 36px; }
-      .frame .f-tr { top: 12px; right: 36px; }
+      /* f-tr moved well down the right edge: at top:12px its twinkle sat
+         right under the fixed food tab and smeared that corner. */
+      .frame .f-tr { top: 190px; right: 36px; }
       .frame .f-bl { bottom: 12px; left: 36px; }
       .frame .f-br { bottom: 12px; right: 36px; }
 
@@ -131,12 +133,12 @@
         inset: 0;
         background: radial-gradient(circle, rgba(247, 224, 142, 0.85) 0 3px, transparent 4px);
       }
-      /* b1 sits lower than the other bursts on purpose: at top:-30px its
-         feathered mask edge lay directly behind the fixed food tab in the
-         top-right corner, and the soft gold haze read as a blur over the
-         tab in full-screen mode. Top:84px keeps it in the masthead's right
-         side, clear of the tab's footprint (top ~70px). */
-      .burst.b1 { width: 130px; height: 130px; top: 84px; right: 4%; opacity: 0.75; }
+      /* b1 sits far lower than the other bursts on purpose: its feathered
+         mask edge lay behind the fixed food tab in the top-right corner,
+         and the soft gold haze read as a blur over the tab and the top of
+         the food pull-down in full-screen mode. Top:160px keeps its
+         feathered edge (radius ~65px) well clear of both. */
+      .burst.b1 { width: 130px; height: 130px; top: 160px; right: 4%; opacity: 0.75; }
       .burst.b2 { width: 80px; height: 80px; top: 64px; right: 22%; opacity: 0.5; transform: rotate(18deg); }
       .burst.b3 { width: 62px; height: 62px; top: -12px; left: 34%; opacity: 0.4; transform: rotate(-12deg); }
       .burst.b4 { width: 96px; height: 96px; top: 40px; left: 3%; opacity: 0.55; transform: rotate(10deg); }
@@ -172,7 +174,9 @@
       .mh-ic .ic { width: 100%; height: 100%; }
       .mh-bottle { --rot: -8deg; width: 58px; height: 58px; left: 1.5%; top: 16px; transform: rotate(var(--rot)); }
       .mh-glasses { --rot: 6deg; width: 44px; height: 44px; left: 10.5%; bottom: 4px; transform: rotate(var(--rot)); animation-delay: -1.3s; }
-      .mh-disco { width: 56px; height: 56px; right: 1.5%; top: 8px; animation-delay: -2.2s; }
+      /* Disco moved to the masthead's bottom-right: at top:8px/right:1.5%
+         it twinkled directly under the fixed food tab. */
+      .mh-disco { width: 56px; height: 56px; right: 1.5%; bottom: 6px; animation-delay: -2.2s; }
       .mh-balloon { --rot: 7deg; width: 42px; height: 42px; right: 10.5%; bottom: 2px; transform: rotate(var(--rot)); animation-delay: -0.7s; }
       .mh-clock { width: 38px; height: 38px; left: 24%; top: -8px; opacity: 0.65; animation-delay: -3s; }
       .mh-hat { --rot: -7deg; width: 40px; height: 40px; right: 24%; top: -6px; opacity: 0.65; transform: rotate(var(--rot)); animation-delay: -1.8s; }
@@ -951,14 +955,16 @@
         letter-spacing: 0.02em;
         color: #2a1c07;
         background: linear-gradient(180deg, var(--gold-bright) 0%, var(--gold) 58%, var(--amber) 100%);
-        border: 1px solid #8a6a25;
+        border: 2px solid #8a6a25;
         border-top: none;
         border-radius: 0 0 14px 14px;
         padding: 13px 20px 15px;
         min-height: 50px;
         cursor: pointer;
-        box-shadow: 0 5px 12px rgba(226, 164, 88, 0.4);
-        animation: tabPulse 2.2s ease-in-out infinite;
+        /* Completely static and crisp: no animation, no filter, and the
+           only shadow is a hard offset with zero blur, so there is no
+           soft edge anywhere on the tab. */
+        box-shadow: 0 2px 0 #7a5a1a;
         -webkit-tap-highlight-color: transparent;
       }
       .food-tab .ic { width: 20px; height: 20px; color: #5c430c; }
@@ -971,14 +977,6 @@
         margin-top: -3px;
       }
       .food-tab[aria-expanded="true"] .tab-chev { transform: rotate(225deg); margin-top: 3px; }
-      /* The pulse stays clearly visible but tight and crisp: shadow blur
-         is capped at 12px and a gentle brightness lift carries the beat.
-         The old 30px halo read as a blur/haze over the tab, especially
-         against the iPad's top edge in full-screen mode. */
-      @keyframes tabPulse {
-        0%, 100% { box-shadow: 0 4px 10px rgba(226, 164, 88, 0.4), 0 0 6px rgba(247, 224, 142, 0.2); filter: brightness(1); }
-        50% { box-shadow: 0 6px 12px rgba(226, 164, 88, 0.65), 0 0 12px rgba(247, 224, 142, 0.5); filter: brightness(1.1); }
-      }
       .food-backdrop {
         position: fixed;
         inset: 0;
