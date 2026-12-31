@@ -272,7 +272,7 @@
       .cd-strip { display: block; will-change: transform; }
       .cd-v { display: block; height: 1.25em; line-height: 1; text-align: center; }
       .cd-group.pop-s { animation: cdPopS 0.45s ease-out 1; }
-      .cd-group.pop-m { animation: cdPopM 7s ease-out 1; transform-origin: 50% 100%; }
+      .cd-group.pop-m { animation: cdPopM 7s ease-out 1; transform-origin: 50% 70%; }
       @keyframes cdPopS {
         0% { transform: scale(1); }
         30% { transform: scale(1.45); }
@@ -287,7 +287,15 @@
          size for a full five seconds before shrinking back to the
          countdown's font size over one second, fully settled long
          before the next minute change. The group itself only ever
-         scales; the drop, squash and bounce live on the falling digit. */
+         scales; the drop, squash and bounce live on the falling digit.
+         The swell pivots on the digits' baseline (transform-origin
+         ~70% down the 1.25em tile, where the glyph baseline sits), not
+         on the tile's bottom edge — pivoting on the bottom lifted the
+         baseline by (scale − 1) × the empty room under the glyph, so
+         the huge minutes rode above the rest of the timer. On the
+         baseline pivot the swollen minutes stay inline with the hours
+         and seconds at full size, through the hold, and all the way
+         back down. */
       @keyframes cdPopM {
         0% { transform: scale(1); animation-timing-function: cubic-bezier(0.22, 1.25, 0.36, 1); }
         7% { transform: scale(3.2); }
