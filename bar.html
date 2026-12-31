@@ -308,6 +308,144 @@
         100% { transform: rotate(0deg) scale(1); }
       }
 
+      /* ---------- Bartender's Choice overlay card ---------- */
+      /* The randomizer's pick, presented front and center: a fixed overlay
+         with a dimmed backdrop and a heavily gilded frame around a copy of
+         the picked recipe card. Fixed positioning means the page behind
+         never moves or shifts; body scroll is locked while it is open. */
+      .choice-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 97;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+      }
+      .choice-overlay[hidden] { display: none; }
+      .choice-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(2, 2, 5, 0.66);
+        -webkit-backdrop-filter: blur(3px);
+        backdrop-filter: blur(3px);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+      .choice-overlay.open .choice-backdrop { opacity: 1; }
+      .choice-frame {
+        position: relative;
+        width: min(600px, 94vw);
+        background: linear-gradient(165deg, #1b1b28 0%, #0b0b12 70%);
+        border: 3px solid var(--gold);
+        border-radius: 18px;
+        box-shadow:
+          inset 0 0 0 2px #060609,
+          inset 0 0 0 5px rgba(232, 196, 118, 0.55),
+          inset 0 0 34px rgba(232, 196, 118, 0.14),
+          0 0 64px rgba(232, 196, 118, 0.5),
+          0 34px 80px rgba(0, 0, 0, 0.75);
+        padding: 34px 22px 22px;
+      }
+      .choice-overlay.open .choice-frame { animation: choicePop 0.6s cubic-bezier(0.22, 1.35, 0.36, 1) 1 both; }
+      .choice-overlay.closing .choice-frame { animation: choiceSettle 0.3s ease-in 1 both; }
+      @keyframes choicePop {
+        0% { transform: scale(0.8) rotate(-1.6deg) translateY(26px); opacity: 0; }
+        45% { transform: scale(1.045) rotate(0.5deg) translateY(-5px); opacity: 1; }
+        65% { transform: scale(0.99) rotate(-0.2deg) translateY(1px); }
+        82% { transform: scale(1.012) rotate(0.1deg) translateY(0); }
+        100% { transform: scale(1) rotate(0deg) translateY(0); opacity: 1; }
+      }
+      @keyframes choiceSettle {
+        0% { transform: scale(1); opacity: 1; }
+        100% { transform: scale(0.92) translateY(14px); opacity: 0; }
+      }
+      .choice-ribbon {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 6;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.12rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        white-space: nowrap;
+        color: #2a1c07;
+        background: linear-gradient(120deg, var(--gold-bright) 0%, var(--gold) 55%, var(--amber) 100%);
+        border: 2px solid #8a6a25;
+        border-radius: 999px;
+        padding: 8px 24px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 26px rgba(232, 196, 118, 0.75);
+      }
+      .choice-ribbon .ic { width: 20px; height: 20px; color: #5c430c; }
+      .choice-frame .cf {
+        position: absolute;
+        width: 42px; height: 42px;
+        border: 0 solid var(--gold);
+        pointer-events: none;
+      }
+      .choice-frame .cf::after {
+        content: "✦";
+        position: absolute;
+        font-size: 17px;
+        font-style: normal;
+        color: var(--gold-bright);
+        line-height: 1;
+        text-shadow: 0 0 10px rgba(232, 196, 118, 0.8);
+      }
+      .choice-frame .cf-tl { top: 5px; left: 5px; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 14px; }
+      .choice-frame .cf-tr { top: 5px; right: 5px; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 14px; border-color: var(--silver); }
+      .choice-frame .cf-bl { bottom: 5px; left: 5px; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 14px; border-color: var(--silver); }
+      .choice-frame .cf-br { bottom: 5px; right: 5px; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 14px; }
+      .choice-frame .cf-tl::after { top: -11px; left: -9px; }
+      .choice-frame .cf-tr::after { top: -11px; right: -9px; color: var(--silver-bright); }
+      .choice-frame .cf-bl::after { bottom: -11px; left: -9px; color: var(--silver-bright); }
+      .choice-frame .cf-br::after { bottom: -11px; right: -9px; }
+      .choice-spark {
+        position: absolute;
+        z-index: 6;
+        pointer-events: none;
+        color: var(--gold-bright);
+        line-height: 1;
+        text-shadow: 0 0 12px rgba(232, 196, 118, 0.9);
+        animation: twinkle 2.6s ease-in-out infinite;
+      }
+      .choice-spark.s1 { top: -14px; left: 12%; font-size: 20px; }
+      .choice-spark.s2 { top: -10px; right: 14%; font-size: 15px; color: var(--silver-bright); animation-delay: -0.8s; }
+      .choice-spark.s3 { bottom: -12px; left: 20%; font-size: 16px; color: var(--champ); animation-delay: -1.5s; }
+      .choice-spark.s4 { bottom: -14px; right: 11%; font-size: 21px; animation-delay: -0.4s; }
+      .choice-spark.s5 { top: 42%; left: -13px; font-size: 15px; color: var(--silver); animation-delay: -1.9s; }
+      .choice-spark.s6 { top: 38%; right: -13px; font-size: 17px; animation-delay: -1.1s; }
+      .choice-close {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        z-index: 7;
+        width: 46px; height: 46px;
+        border-radius: 50%;
+        border: 2px solid rgba(232, 196, 118, 0.8);
+        background: linear-gradient(180deg, #1e1e2a, #12121c);
+        color: var(--gold-bright);
+        font-size: 1.3rem;
+        line-height: 1;
+        cursor: pointer;
+        box-shadow: 0 0 16px rgba(232, 196, 118, 0.35);
+        -webkit-tap-highlight-color: transparent;
+      }
+      .choice-close:active { transform: scale(0.92); }
+      .choice-mount {
+        max-height: calc(88vh - 66px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .choice-mount .rcard { box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55), 0 0 30px rgba(232, 196, 118, 0.35); }
+      .choice-mount .rcard-head { cursor: default; padding-right: 64px; }
+      .choice-mount .rcard.featured .rcard-head { padding-right: 64px; }
+
       /* ---------- Full-page celebration (Cheers explosion) ---------- */
       .celebration-flash {
         position: fixed;
@@ -972,6 +1110,12 @@
         .cheers-btn .ic { width: 36px; height: 36px; }
         .choice-btn { font-size: 1.35rem; padding: 15px 30px; min-height: 68px; gap: 11px; }
         .choice-btn .ic { width: 28px; height: 28px; }
+        .choice-overlay { padding: 12px; }
+        .choice-frame { padding: 30px 14px 16px; }
+        .choice-ribbon { font-size: 0.98rem; padding: 7px 18px; }
+        .choice-ribbon .ic { width: 17px; height: 17px; }
+        .choice-close { width: 42px; height: 42px; top: 12px; right: 12px; font-size: 1.15rem; }
+        .choice-mount .rcard-head, .choice-mount .rcard.featured .rcard-head { padding-right: 56px; }
         .zp-slot { margin-top: 28px; }
         .zp-head { padding: 12px 14px 10px; gap: 8px; }
         .zp-title { font-size: 1.16rem; }
@@ -986,8 +1130,9 @@
         .foot .garland > span, .frame .fic, .food-tab, .cheers-btn, .cheers-btn.clinking .ic, .choice-btn, .choice-btn.rolling .ic,
         .celebration-flash.play, .celebration-blur.play, .celebration-banner.play,
         body.celebrating .mh-ic, body.celebrating .frame .fic, body.celebrating .masthead .flourish .fic,
-        body.celebrating .foot .garland > span, body.celebrating h2 .h2-ic, body.celebrating .rcard { animation: none; }
-        .food-panel, .food-backdrop, .food-tab .tab-chev { transition: none; }
+        body.celebrating .foot .garland > span, body.celebrating h2 .h2-ic, body.celebrating .rcard,
+        .choice-overlay.open .choice-frame, .choice-overlay.closing .choice-frame, .choice-spark { animation: none; }
+        .food-panel, .food-backdrop, .food-tab .tab-chev, .choice-backdrop { transition: none; }
       }
     </style>
   </head>
@@ -1122,6 +1267,21 @@
         <li class="midnight"><span class="fic2 ic-bright" aria-hidden="true"><svg class="ic"><use href="#i-clock"></use></svg></span> At midnight: bubbly + non-alcoholic options</li>
       </ul>
     </section>
+    <div class="choice-overlay" id="choiceOverlay" hidden>
+      <div class="choice-backdrop" id="choiceBackdrop"></div>
+      <div class="choice-frame" role="dialog" aria-modal="true" aria-label="Bartender's Choice pick">
+        <span class="choice-ribbon"><svg class="ic" aria-hidden="true"><use href="#i-dice"></use></svg> Bartender's Choice</span>
+        <i class="cf cf-tl" aria-hidden="true"></i><i class="cf cf-tr" aria-hidden="true"></i><i class="cf cf-bl" aria-hidden="true"></i><i class="cf cf-br" aria-hidden="true"></i>
+        <span class="choice-spark s1" aria-hidden="true">✦</span>
+        <span class="choice-spark s2" aria-hidden="true">✦</span>
+        <span class="choice-spark s3" aria-hidden="true">✦</span>
+        <span class="choice-spark s4" aria-hidden="true">✦</span>
+        <span class="choice-spark s5" aria-hidden="true">✦</span>
+        <span class="choice-spark s6" aria-hidden="true">✦</span>
+        <button type="button" class="choice-close" id="choiceClose" aria-label="Close Bartender's Choice pick">✕</button>
+        <div class="choice-mount" id="choiceMount"></div>
+      </div>
+    </div>
     <div class="wrap">
       <div class="twinkles" id="twinkles" aria-hidden="true"></div>
       <div class="frame" aria-hidden="true">
@@ -2753,32 +2913,83 @@
           celebrationTimers.push(setTimeout(endCelebration, 3300));
         });
 
-        /* ----- Bartender's Choice — random drink randomizer ----- */
+        /* ----- Bartender's Choice — random drink, front and center ----- */
         var choiceBtn = document.getElementById("choiceBtn");
-        var spotlightTimer = null;
+        var choiceOverlay = document.getElementById("choiceOverlay");
+        var choiceBackdrop = document.getElementById("choiceBackdrop");
+        var choiceClose = document.getElementById("choiceClose");
+        var choiceMount = document.getElementById("choiceMount");
+        var choiceOpen = false;
+        var choiceHideTimer = null;
+        /* Build a presentation copy of a fan card for the overlay: fully
+           expanded, its toggle head swapped for a static header (no chevron,
+           no fan ribbon), so the overlay shows the full recipe and nothing
+           else. The fan card itself is never touched. */
+        function buildChoiceCard(src) {
+          var clone = src.cloneNode(true);
+          clone.classList.add("open");
+          clone.classList.remove("spotlight");
+          clone.classList.remove("closing");
+          var ribbon = clone.querySelector(".sig-ribbon");
+          if (ribbon) ribbon.parentNode.removeChild(ribbon);
+          var head = clone.querySelector(".rcard-head");
+          if (head) {
+            var still = document.createElement("div");
+            still.className = head.className;
+            still.innerHTML = head.innerHTML;
+            var chev = still.querySelector(".rcard-chev");
+            if (chev) chev.parentNode.removeChild(chev);
+            head.parentNode.replaceChild(still, head);
+          }
+          var body = clone.querySelector(".rcard-body");
+          if (body) body.hidden = false;
+          return clone;
+        }
+        function showChoice(card) {
+          if (choiceHideTimer) { clearTimeout(choiceHideTimer); choiceHideTimer = null; }
+          choiceMount.innerHTML = "";
+          choiceMount.appendChild(buildChoiceCard(card));
+          choiceOverlay.classList.remove("closing");
+          choiceOverlay.hidden = false;
+          void choiceOverlay.offsetWidth;
+          choiceOverlay.classList.add("open");
+          /* Lock the page behind: no scroll, no layout shift — the overlay
+             is fixed and the scroll offset never changes. */
+          document.documentElement.style.overflow = "hidden";
+          document.body.style.overflow = "hidden";
+          choiceOpen = true;
+        }
+        function hideChoice() {
+          if (!choiceOpen) return;
+          choiceOpen = false;
+          document.documentElement.style.overflow = "";
+          document.body.style.overflow = "";
+          if (reduceMotion) {
+            choiceOverlay.classList.remove("open");
+            choiceOverlay.hidden = true;
+            return;
+          }
+          choiceOverlay.classList.remove("open");
+          choiceOverlay.classList.add("closing");
+          choiceHideTimer = setTimeout(function () {
+            choiceOverlay.hidden = true;
+            choiceOverlay.classList.remove("closing");
+            choiceHideTimer = null;
+          }, 300);
+        }
         choiceBtn.addEventListener("click", function () {
           /* Pick from all 48 cards across both columns (the featured
-             signature card included) and pop it open in place. The page
-             never scrolls and no other card is disturbed beyond the fan's
-             normal one-open-at-a-time behavior. */
+             signature card included) and present the pick front and center
+             on the overlay card. The fan is left exactly as it was and the
+             page never scrolls. */
           var pick = cards[(Math.random() * cards.length) | 0];
-          openCard(pick);
+          showChoice(pick);
           choiceBtn.classList.remove("rolling");
           void choiceBtn.offsetWidth;
           choiceBtn.classList.add("rolling");
-          if (spotlightTimer) clearTimeout(spotlightTimer);
-          Array.prototype.forEach.call(cards, function (other) {
-            if (other !== pick) other.classList.remove("spotlight");
-          });
-          if (!reduceMotion) {
-            var r = pick.getBoundingClientRect();
-            confettiBurst(r.left + r.width / 2, r.top + r.height / 2);
-            pick.classList.remove("spotlight");
-            void pick.offsetWidth;
-            pick.classList.add("spotlight");
-            spotlightTimer = setTimeout(function () { pick.classList.remove("spotlight"); }, 2700);
-          }
         });
+        choiceClose.addEventListener("click", hideChoice);
+        choiceBackdrop.addEventListener("click", hideChoice);
 
         /* ----- Food pull-down panel ----- */
         var foodTab = document.getElementById("foodTab");
@@ -2797,7 +3008,7 @@
         foodClose.addEventListener("click", function () { setFood(false); });
         foodBackdrop.addEventListener("click", function () { setFood(false); });
         document.addEventListener("keydown", function (e) {
-          if (e.key === "Escape") setFood(false);
+          if (e.key === "Escape") { setFood(false); hideChoice(); }
         });
 
         /* ----- Cabinet (plain list) ----- */
