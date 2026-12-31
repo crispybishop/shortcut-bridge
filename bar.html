@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no" />
     <meta name="color-scheme" content="dark" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -65,6 +65,7 @@
         box-shadow:
           inset 0 0 0 3px var(--bg),
           inset 0 0 0 4px rgba(226, 164, 88, 0.5),
+          0 0 42px rgba(226, 164, 88, 0.35),
           0 24px 60px rgba(0, 0, 0, 0.55);
         padding: 10px 32px 40px;
       }
@@ -118,10 +119,53 @@
 
       /* ---------- Masthead ---------- */
       .masthead { position: relative; padding: 26px 56px 8px; text-align: center; }
-      /* TEST BUILD (Dec 31, 2026): the masthead starbursts (.burst b1–b4,
-         including the radial-mask layer) and the .confetti layer are
-         removed entirely for the top-band strip-down test — no soft,
-         feathered imagery may render in the top band at all. */
+      /* Masthead starbursts: thin gold rays whose edges feather away
+         under a radial mask, so each burst melts into the black instead
+         of ending in a hard disc. b1 originally sat at top:-30px in the
+         top-right corner; the corner-clearing fix dropped it to
+         top:160px, clear of the fixed food tab. */
+      .burst {
+        position: absolute;
+        pointer-events: none;
+        border-radius: 50%;
+        background: repeating-conic-gradient(from 4deg, rgba(232, 196, 118, 0.5) 0deg 1deg, transparent 1deg 16deg);
+        -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0, 0, 0, 0.55) 46%, transparent 68%);
+        mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0, 0, 0, 0.55) 46%, transparent 68%);
+        opacity: 0.55;
+      }
+      .burst::after {
+        content: "";
+        position: absolute;
+        left: 50%; top: 50%;
+        width: 7px; height: 7px;
+        border-radius: 50%;
+        background: var(--gold-bright);
+        transform: translate(-50%, -50%);
+        box-shadow: 0 0 10px rgba(247, 224, 142, 0.8);
+      }
+      .burst.b1 { width: 190px; height: 190px; top: 160px; right: 4%; }
+      .burst.b2 { width: 128px; height: 128px; top: -30px; left: 4%; opacity: 0.45; }
+      .burst.b3 { width: 104px; height: 104px; top: -24px; left: 35%; opacity: 0.4; }
+      .burst.b4 { width: 118px; height: 118px; top: 6px; right: 27%; opacity: 0.45; }
+      /* Full-width confetti dust across the masthead, fading out toward
+         the bottom. The top-right notch (clip-path) keeps the corner
+         under the fixed food tab completely clear. */
+      .confetti {
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 190px;
+        pointer-events: none;
+        background-image:
+          radial-gradient(circle, rgba(247, 224, 142, 0.85) 1.6px, transparent 2.2px),
+          radial-gradient(circle, rgba(201, 204, 216, 0.7) 1.3px, transparent 1.9px),
+          radial-gradient(circle, rgba(226, 164, 88, 0.75) 1.1px, transparent 1.7px);
+        background-size: 137px 89px, 173px 113px, 211px 131px;
+        background-position: 12px 8px, 64px 30px, 30px 58px;
+        -webkit-mask-image: linear-gradient(to bottom, #000 52%, transparent 96%);
+        mask-image: linear-gradient(to bottom, #000 52%, transparent 96%);
+        clip-path: polygon(0 0, calc(100% - 264px) 0, calc(100% - 264px) 64px, 100% 64px, 100% 100%, 0 100%);
+        opacity: 0.8;
+      }
       .mh-ic { position: absolute; pointer-events: none; opacity: 0.9; animation: bob 4.6s ease-in-out infinite; }
       .mh-ic .ic { width: 100%; height: 100%; }
       .mh-bottle { --rot: -8deg; width: 58px; height: 58px; left: 1.5%; top: 16px; transform: rotate(var(--rot)); }
@@ -145,6 +189,7 @@
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
+        filter: drop-shadow(0 4px 22px rgba(226, 164, 88, 0.45)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
       }
       h1 .h1-spark { display: inline-block; vertical-align: 0.62em; }
       h1 .h1-spark .ic { width: 0.34em; height: 0.34em; }
@@ -807,14 +852,14 @@
         height: 30px;
         border-radius: 50%;
         border: 1px solid rgba(201, 204, 216, 0.35);
-        background: #101017;
+        background: rgba(16, 16, 23, 0.72);
         color: var(--silver);
         display: flex;
         align-items: center;
         justify-content: center;
         padding: 0;
         cursor: pointer;
-        opacity: 1;
+        opacity: 0.45;
         -webkit-tap-highlight-color: transparent;
       }
       .test-badge .ic { width: 16px; height: 16px; }
@@ -1633,6 +1678,11 @@
         <span class="fic f-br ic-silver"><svg class="ic"><use href="#i-star"></use></svg></span>
       </div>
       <header class="masthead">
+        <div class="confetti" aria-hidden="true"></div>
+        <span class="burst b1" aria-hidden="true"></span>
+        <span class="burst b2" aria-hidden="true"></span>
+        <span class="burst b3" aria-hidden="true"></span>
+        <span class="burst b4" aria-hidden="true"></span>
         <span class="mh-ic mh-bottle ic-gold" aria-hidden="true"><svg class="ic"><use href="#i-bottle"></use></svg></span>
         <span class="mh-ic mh-glasses ic-silver" aria-hidden="true"><svg class="ic"><use href="#i-glasses"></use></svg></span>
         <span class="mh-ic mh-disco ic-silver" aria-hidden="true"><svg class="ic"><use href="#i-disco"></use></svg></span>
