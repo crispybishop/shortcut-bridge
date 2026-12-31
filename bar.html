@@ -1551,6 +1551,8 @@
     </svg>
 
     <canvas id="fx" aria-hidden="true"></canvas>
+    <audio id="fireworksAudio" src="fireworks-berlin.mp3" preload="auto" aria-hidden="true"></audio>
+    <audio id="slotAudio" src="slot-payout.mp3" preload="auto" aria-hidden="true"></audio>
     <div class="celebration-flash" id="celebrationFlash" aria-hidden="true"></div>
     <div class="celebration-blur" id="celebrationBlur" aria-hidden="true">Cheers to 2027!</div>
     <div class="celebration-banner" id="celebrationBanner" aria-hidden="true">Cheers to 2027!</div>
@@ -3264,6 +3266,7 @@
             flash.classList.add("play");
           }
           if (!reduceMotion) {
+            playFireworksSound(true);
             fireworkBarrage();
             confettiCannon("left");
             confettiCannon("right");
@@ -3280,6 +3283,7 @@
         function hideMega() {
           if (!megaOpen) return;
           megaOpen = false;
+          stopFireworksSound();
           if (megaFxTimer) { clearInterval(megaFxTimer); megaFxTimer = null; }
           megaOverlay.classList.remove("open");
           megaOverlay.hidden = true;
@@ -3560,13 +3564,13 @@
           clinkPair.classList.add("play");
           celebrationTimers.push(setTimeout(function () { clinkPair.classList.remove("play"); }, 950));
           if (reduceMotion) {
-            /* Gentle version: a soft glow pulse on the button, no barrage. */
+            /* Gentle version: a soft glow pulse on the button, no barrage,
+               and no sound. */
             cheersBtn.classList.add("gentle");
-            playCheersSound(true);
             celebrationTimers.push(setTimeout(endCelebration, 3300));
             return;
           }
-          playCheersSound(false);
+          playFireworksSound(false);
           var r = cheersBtn.getBoundingClientRect();
           var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
           document.body.classList.add("celebrating");
@@ -3587,144 +3591,41 @@
           celebrationTimers.push(setTimeout(endCelebration, 3300));
         });
 
-        /* ----- Synthesized sound (WebAudio, no audio files) -----
-           One shared context, created/resumed only from a tap. Two
-           effects: the Bartender's Choice slot machine and the Cheers
-           fireworks-and-crowd celebration. */
-        var audioCtx = null, noiseBuf = null;
-        function ensureAudio() {
-          if (!audioCtx) {
-            try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
-            if (audioCtx) {
-              noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
-              var d = noiseBuf.getChannelData(0);
-              for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-            }
-          }
-          if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-          return audioCtx;
+        /* ----- Celebration sounds (real audio files) -----
+           Two clips live next to this page and load by relative path:
+           fireworks-berlin.mp3 for the Cheers blast and the midnight
+           mega explosion, slot-payout.mp3 for Bartender's Choice. If a
+           file fails to load, that sound simply plays nothing -- there
+           is no synthesized fallback, and there is no cheer sound. */
+        var fireworksAudio = document.getElementById("fireworksAudio");
+        var slotAudio = document.getElementById("slotAudio");
+        /* Fireworks: one pass for the Cheers blast; looped for as long
+           as the midnight mega barrage runs. */
+        function playFireworksSound(loop) {
+          if (!fireworksAudio) return;
+          try {
+            fireworksAudio.loop = !!loop;
+            fireworksAudio.currentTime = 0;
+            var p = fireworksAudio.play();
+            if (p && p.catch) p.catch(function () {});
+          } catch (e) {}
         }
-        /* Slot machine: reel-click ticks that spin up then slow to a
-           stop over ~1.5s, landing on a bright little win jingle. */
+        function stopFireworksSound() {
+          if (!fireworksAudio) return;
+          try {
+            fireworksAudio.pause();
+            fireworksAudio.currentTime = 0;
+          } catch (e) {}
+        }
+        /* Slot machine: the real payout clip, played as the pick is
+           revealed. */
         function playSlotSound() {
-          var ctx = ensureAudio();
-          if (!ctx) return;
-          var master = ctx.createGain();
-          master.gain.value = 0.5;
-          master.connect(ctx.destination);
-          var t = ctx.currentTime + 0.02;
-          var tickEnd = t + 1.45;
-          var gap = 0.055, flip = false;
-          while (t < tickEnd) {
-            var o = ctx.createOscillator(), g = ctx.createGain();
-            o.type = "square";
-            o.frequency.value = flip ? 950 : 1350;
-            flip = !flip;
-            g.gain.setValueAtTime(0.0001, t);
-            g.gain.exponentialRampToValueAtTime(0.2, t + 0.004);
-            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
-            o.connect(g);
-            g.connect(master);
-            o.start(t);
-            o.stop(t + 0.05);
-            t += gap;
-            gap *= 1.16;
-            if (gap > 0.21) gap = 0.21;
-          }
-          var notes = [659.25, 783.99, 1046.5, 1318.5];
-          notes.forEach(function (fr, i) {
-            var o2 = ctx.createOscillator(), g2 = ctx.createGain();
-            o2.type = "triangle";
-            o2.frequency.value = fr;
-            var st = tickEnd + 0.06 + i * 0.09;
-            g2.gain.setValueAtTime(0.0001, st);
-            g2.gain.exponentialRampToValueAtTime(0.3, st + 0.015);
-            g2.gain.exponentialRampToValueAtTime(0.0001, st + 0.34);
-            o2.connect(g2);
-            g2.connect(master);
-            o2.start(st);
-            o2.stop(st + 0.4);
-          });
-        }
-        /* Cheers celebration: deep firework booms through the barrage
-           window, sparkling crackle as the bursts fade, and a crowd
-           cheer swell (layered band-passed noise, slow attack) under it
-           all, settling as the visuals settle at ~3.3s. The gentle
-           reduced-motion version plays the swell alone, softer. */
-        function playCheersSound(gentle) {
-          var ctx = ensureAudio();
-          if (!ctx) return;
-          var t0 = ctx.currentTime + 0.02;
-          var master = ctx.createGain();
-          master.gain.value = gentle ? 0.32 : 0.55;
-          master.connect(ctx.destination);
-          var crowd = ctx.createBufferSource();
-          crowd.buffer = noiseBuf;
-          crowd.loop = true;
-          var cg = ctx.createGain();
-          cg.gain.setValueAtTime(0.0001, t0);
-          cg.gain.exponentialRampToValueAtTime(0.3, t0 + 0.55);
-          cg.gain.setValueAtTime(0.3, t0 + 2.2);
-          cg.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.3);
-          [420, 760, 1250].forEach(function (fr) {
-            var bp = ctx.createBiquadFilter();
-            bp.type = "bandpass";
-            bp.frequency.value = fr;
-            bp.Q.value = 0.9;
-            crowd.connect(bp);
-            bp.connect(cg);
-          });
-          cg.connect(master);
-          crowd.start(t0);
-          crowd.stop(t0 + 3.4);
-          if (gentle) return;
-          [0, 0.22, 0.5, 0.78, 1.05, 1.38, 1.7, 2.0, 2.3].forEach(function (off) {
-            var bt = t0 + off + Math.random() * 0.08;
-            var o = ctx.createOscillator(), g = ctx.createGain();
-            o.type = "sine";
-            o.frequency.setValueAtTime(160, bt);
-            o.frequency.exponentialRampToValueAtTime(38, bt + 0.5);
-            g.gain.setValueAtTime(0.0001, bt);
-            g.gain.exponentialRampToValueAtTime(0.85, bt + 0.02);
-            g.gain.exponentialRampToValueAtTime(0.0001, bt + 0.65);
-            o.connect(g);
-            g.connect(master);
-            o.start(bt);
-            o.stop(bt + 0.7);
-            var n = ctx.createBufferSource();
-            n.buffer = noiseBuf;
-            n.playbackRate.value = 0.5;
-            var lp = ctx.createBiquadFilter();
-            lp.type = "lowpass";
-            lp.frequency.value = 220;
-            var ng = ctx.createGain();
-            ng.gain.setValueAtTime(0.5, bt);
-            ng.gain.exponentialRampToValueAtTime(0.0001, bt + 0.4);
-            n.connect(lp);
-            lp.connect(ng);
-            ng.connect(master);
-            n.start(bt);
-            n.stop(bt + 0.45);
-          });
-          for (var i = 0; i < 46; i++) {
-            var ct = t0 + 0.25 + Math.random() * 2.4;
-            var src = ctx.createBufferSource();
-            src.buffer = noiseBuf;
-            src.playbackRate.value = 1.5 + Math.random();
-            var hp = ctx.createBiquadFilter();
-            hp.type = "bandpass";
-            hp.frequency.value = 2800 + Math.random() * 3200;
-            hp.Q.value = 6;
-            var g2 = ctx.createGain();
-            var dur = 0.02 + Math.random() * 0.03;
-            g2.gain.setValueAtTime(0.05 + Math.random() * 0.15, ct);
-            g2.gain.exponentialRampToValueAtTime(0.0001, ct + dur);
-            src.connect(hp);
-            hp.connect(g2);
-            g2.connect(master);
-            src.start(ct);
-            src.stop(ct + dur + 0.02);
-          }
+          if (!slotAudio) return;
+          try {
+            slotAudio.currentTime = 0;
+            var p = slotAudio.play();
+            if (p && p.catch) p.catch(function () {});
+          } catch (e) {}
         }
 
         /* ----- Bartender's Choice — random drink, front and center ----- */
