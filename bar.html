@@ -3084,7 +3084,7 @@
            Live countdown to midnight with scheduled big-time takeovers
            (hourly, then every 30 min in the last 2 hours, then every
            15 min in the last hour), a non-dismissible mega explosion at
-           midnight, and a count-up after midnight. The masthead base size
+           midnight, and a live clock after midnight. The masthead base size
            ratchets up one step each time a live takeover ends. In the
            final hour the minute/second digits roll split-flap style; in
            the final 15 minutes the seconds pop on every tick and each
@@ -3101,6 +3101,18 @@
           var m = Math.floor((s % 3600) / 60);
           var sec = s % 60;
           return { str: cdPad(h) + " : " + cdPad(m) + " : " + cdPad(sec), h: cdPad(h), m: cdPad(m), s: cdPad(sec) };
+        }
+        /* After midnight the timer is a live clock, not an elapsed
+           count-up: format a timestamp as 12-hour local time, so
+           midnight itself reads 12 : 00 : 00 and the display ticks in
+           step with the real clock through the small hours. */
+        function cdClockFmt(ts) {
+          var d = new Date(ts);
+          var h12 = d.getHours() % 12;
+          if (h12 === 0) h12 = 12;
+          var m = d.getMinutes();
+          var sec = d.getSeconds();
+          return { str: cdPad(h12) + " : " + cdPad(m) + " : " + cdPad(sec), h: cdPad(h12), m: cdPad(m), s: cdPad(sec) };
         }
 
         /* Digit cells: HH : MM : SS, one clipped cell per digit so the
@@ -3393,10 +3405,10 @@
           var now = new Date().getTime() + simOffset;
           var realDiff = cdTarget - now;
           if (previewUp) {
-            /* Test preview of the after-midnight count-up; the real
+            /* Test preview of the after-midnight clock; the real
                remaining time is still tracked so nothing fires late. */
             prevRemaining = realDiff / 1000;
-            var pf = cdFmt(now - previewStart);
+            var pf = cdClockFmt(now);
             cdRender(pf, "", false);
             prevMinStr = pf.m;
             prevSecStr = pf.s;
@@ -3424,10 +3436,11 @@
           } else {
             /* Midnight: the mega explosion fires on the live transition
                (not on a page first loaded after midnight), then the
-               timer counts up from midnight in step with the clock. */
+               timer shows the live local time as a 12-hour clock —
+               12 : 00 : 00 at midnight itself, ticking with the clock. */
             if (prevRemaining !== null && prevRemaining > 0) showMega(true);
             prevRemaining = realDiff / 1000;
-            var uf = cdFmt(-realDiff);
+            var uf = cdClockFmt(now);
             cdRender(uf, "", false);
             prevMinStr = uf.m;
             prevSecStr = uf.s;
@@ -3456,7 +3469,7 @@
         /* Time-skip: jump the simulated clock to a moment on Dec 31 and
            fire that moment's takeover right away. The countdown then
            keeps running from the simulated time — rolling digits in the
-           last hour, tick pops in the last 15, count-up after a
+           last hour, tick pops in the last 15, live clock after a
            simulated midnight — and when the takeover ends the ratchet
            lands on the step the night would have reached by then. */
         function cdSkipTo(hour, min, step) {
