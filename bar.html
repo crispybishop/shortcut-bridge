@@ -253,8 +253,10 @@
       /* Rolling digits (final hour): each minute/second digit lives in a
          clipped cell; on change a fresh digit rolls down from the top,
          split-flap style. Tick pops (final 15 minutes): the seconds group
-         punches larger on every second and the minutes group slams in on
-         every minute rollover — pure transforms, so the layout never
+         punches larger on every second; on every minute rollover the
+         minutes swell to pop size while the second minute digit falls
+         split-flap style into place with a heavy thud, then the whole
+         minute shrinks back down — pure transforms, so the layout never
          shifts. Digit tiles are 1.25em tall, taller than the 1em line the
          glyph is set on: the glyph stays anchored at the tile top and the
          extra quarter-em below is empty room, so no digit's ink ever
@@ -279,31 +281,44 @@
         30% { transform: scale(1.45); }
         100% { transform: scale(1); }
       }
-      /* Minute rollover in the final 15 minutes: a 10-second heavyweight
-         landing at twice the old pop size (peak scale 3.2). The new
-         minute drops in fast and hard, squashes on impact, rebounds
-         twice with decaying hops, then eases down to rest — all motion
-         is done well inside the 10 seconds, fully settled long before
-         the next minute change. Per-keyframe timing functions give the
-         falls gravity (accelerating) and the rises lift (decelerating);
-         segments without one use the animation's ease-out. */
+      /* Minute rollover in the final 15 minutes: a 10-second event in
+         three beats. First the whole minute swells to the huge pop size
+         (peak scale 3.2) and holds there — the first digit rides the
+         swell with no motion of its own and simply swaps in place when
+         its value changes. While the minute sits huge, the second digit
+         falls into place (cdFallM below). Then the whole minute shrinks
+         smoothly back to the countdown's font size, fully settled long
+         before the next minute change. The group itself only ever
+         scales; the drop, squash and bounce live on the falling digit. */
       @keyframes cdPopM {
-        0% { transform: translateY(-0.6em) scale(2); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.45); }
-        6% { transform: translateY(0) scale(3.2); }
-        8% { transform: translateY(0.05em) scale(3.55, 2.78); animation-timing-function: ease-out; }
-        12% { transform: translateY(-0.3em) scale(2.8); animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.5); }
-        16% { transform: translateY(0) scale(2.5); }
-        18% { transform: translateY(0.035em) scale(2.66, 2.34); animation-timing-function: ease-out; }
-        22% { transform: translateY(-0.14em) scale(2.15); animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.5); }
-        27% { transform: translateY(0) scale(1.9); }
-        33% { transform: translateY(-0.05em) scale(1.68); }
-        40% { transform: translateY(0) scale(1.5); }
-        50% { transform: scale(1.32); }
-        62% { transform: scale(1.2); }
-        74% { transform: scale(1.11); }
-        86% { transform: scale(1.045); }
-        94% { transform: scale(1.012); }
+        0% { transform: scale(1); animation-timing-function: cubic-bezier(0.22, 1.25, 0.36, 1); }
+        5% { transform: scale(3.2); }
+        18% { transform: scale(3.2); animation-timing-function: cubic-bezier(0.4, 0.6, 0.35, 1); }
+        42% { transform: scale(2.3); }
+        64% { transform: scale(1.72); }
+        80% { transform: scale(1.36); }
+        91% { transform: scale(1.14); }
         100% { transform: scale(1); }
+      }
+      /* The second minute digit's split-flap fall, played on its strip
+         while the minute group sits at pop size: the new digit waits
+         above its cell during the swell (the 0.5s delay, old digit
+         still showing), then drops fast and heavy, squashes on impact,
+         and rebounds with decaying hops before settling. The squash
+         pivots on the tile's bottom edge (origin 1.25em) so the digit
+         lands on its base. Per-keyframe timing functions give the falls
+         gravity (accelerating) and the rises lift (decelerating);
+         segments without one use the animation's ease-out. */
+      .cd-strip.fall-m { animation: cdFallM 1.15s ease-out 0.5s both; transform-origin: 50% 1.25em; }
+      @keyframes cdFallM {
+        0% { transform: translateY(-1.25em); animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.42); }
+        30% { transform: translateY(0); animation-timing-function: ease-out; }
+        39% { transform: translateY(0.045em) scale(1.24, 0.72); animation-timing-function: ease-out; }
+        54% { transform: translateY(-0.24em) scale(0.96, 1.05); animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.5); }
+        68% { transform: translateY(0) scale(1); }
+        76% { transform: translateY(0.025em) scale(1.11, 0.87); animation-timing-function: ease-out; }
+        88% { transform: translateY(-0.08em) scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.5); }
+        100% { transform: translateY(0) scale(1); }
       }
       @keyframes cdPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.78; } }
       .cheers-zone { position: relative; margin-top: 30px; }
@@ -1445,7 +1460,7 @@
         body.celebrating .mh-ic, body.celebrating .frame .fic, body.celebrating .masthead .flourish .fic,
         body.celebrating .foot .garland > span, body.celebrating h2 .h2-ic, body.celebrating .rcard,
         .choice-overlay.open .choice-frame, .choice-overlay.closing .choice-frame, .choice-spark { animation: none; }
-        .cd-group.pop-s, .cd-group.pop-m,
+        .cd-group.pop-s, .cd-group.pop-m, .cd-strip.fall-m,
         .bigtime-overlay.open .bigtime-time, .bigtime-overlay.closing .bigtime-time,
         .mega-overlay.open .mega-cheers, .mega-bar { animation: none; }
         .bigtime-overlay, .mega-overlay { transition: none; }
@@ -3077,8 +3092,9 @@
            midnight, and a count-up after midnight. The masthead base size
            ratchets up one step each time a live takeover ends. In the
            final hour the minute/second digits roll split-flap style; in
-           the final 15 minutes the seconds pop on every tick and the
-           minutes pop on every rollover. */
+           the final 15 minutes the seconds pop on every tick and each
+           minute rollover swells the minutes while the second minute
+           digit falls split-flap style into place. */
         var cdLabel = document.getElementById("cdLabel");
         var cdTime = document.getElementById("cdTime");
         var cdEl = cdLabel ? cdLabel.parentNode : null;
@@ -3167,6 +3183,51 @@
             v2.textContent = ch;
             d.strip.appendChild(v2);
           }, 430);
+        }
+        /* Split-flap fall for the second minute digit in the final 15
+           minutes: the new digit is stacked above the old (old digit
+           still showing), then the strip's fall-m animation drops it
+           into place with a thud once the minute group has swelled.
+           Once the drop lands, the strip collapses to the new digit
+           alone so the bounce never lifts the old digit into view; a
+           final cleanup removes the class once the fall has settled. */
+        function cdSetDigitFall(d, ch) {
+          if (d.val === ch) return;
+          var old = d.val;
+          d.val = ch;
+          d.strip.classList.remove("fall-m");
+          d.strip.style.transition = "none";
+          d.strip.style.transform = "";
+          d.strip.innerHTML = "";
+          var vn = document.createElement("span");
+          vn.className = "cd-v";
+          vn.textContent = ch;
+          d.strip.appendChild(vn);
+          if (old === "-") return;
+          var vo = document.createElement("span");
+          vo.className = "cd-v";
+          vo.textContent = old;
+          d.strip.appendChild(vo);
+          void d.strip.offsetWidth;
+          d.strip.classList.add("fall-m");
+          setTimeout(function () {
+            if (d.val !== ch) return;
+            d.strip.innerHTML = "";
+            var v1 = document.createElement("span");
+            v1.className = "cd-v";
+            v1.textContent = ch;
+            d.strip.appendChild(v1);
+          }, 900);
+          setTimeout(function () {
+            if (d.val !== ch) return;
+            d.strip.classList.remove("fall-m");
+            d.strip.style.transform = "";
+            d.strip.innerHTML = "";
+            var v2 = document.createElement("span");
+            v2.className = "cd-v";
+            v2.textContent = ch;
+            d.strip.appendChild(v2);
+          }, 1800);
         }
         function cdSetGroup(arr, str, roll) {
           for (var i = 0; i < arr.length; i++) cdSetDigit(arr[i], str.charAt(i), roll);
@@ -3311,12 +3372,19 @@
            else on it (and Escape) do nothing. */
         if (megaBar) megaBar.addEventListener("click", hideMega);
 
-        function cdRender(f, label, roll) {
+        function cdRender(f, label, roll, minFall) {
           cdCurStr = f.str;
           cdCurLabel = label;
           if (cdLabel && cdLabel.textContent !== label) cdLabel.textContent = label;
           cdSetGroup(cdCells.h, f.h, false);
-          cdSetGroup(cdCells.m, f.m, roll);
+          if (minFall) {
+            /* Final-15 minute rollover: the first minute digit swaps in
+               place with no motion of its own; the second digit falls. */
+            cdSetDigit(cdCells.m[0], f.m.charAt(0), false);
+            cdSetDigitFall(cdCells.m[1], f.m.charAt(1));
+          } else {
+            cdSetGroup(cdCells.m, f.m, roll);
+          }
           cdSetGroup(cdCells.s, f.s, roll);
           if (bigTimeOpen) {
             bigTimeTime.textContent = f.str;
@@ -3347,10 +3415,11 @@
             var f = cdFmt(realDiff);
             var lastHour = realDiff <= 3600000;
             var last15 = realDiff <= 900000;
-            cdRender(f, "Countdown to midnight", lastHour && !reduceMotion);
+            var minChanged = prevMinStr !== null && f.m !== prevMinStr;
+            cdRender(f, "Countdown to midnight", lastHour && !reduceMotion, last15 && !reduceMotion && minChanged);
             if (last15 && !reduceMotion) {
               if (prevSecStr !== null && f.s !== prevSecStr) cdPop(cdGroups.s, "pop-s", 480);
-              if (prevMinStr !== null && f.m !== prevMinStr) cdPop(cdGroups.m, "pop-m", 10050);
+              if (minChanged) cdPop(cdGroups.m, "pop-m", 10050);
             }
             prevMinStr = f.m;
             prevSecStr = f.s;
