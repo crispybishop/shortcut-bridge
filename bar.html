@@ -844,10 +844,9 @@
       }
 
       /* ---------- Debug badge & panel ---------- */
-      /* The badge is deliberately impossible to miss: bright glowing
-         gold with a pulsing "Tap Here" label and an arrow aimed at it,
-         so next year's host finds the debug menu instantly. Everything
-         is fixed-position, so the pulse never moves page layout. */
+      /* The badge is deliberately barely visible: a small, dim clock
+         button tucked in the top-left corner. It still opens the debug
+         menu on tap, but stays out of the way during the party. */
       .test-badge-wrap {
         position: fixed;
         top: calc(10px + env(safe-area-inset-top, 0px));
@@ -855,56 +854,27 @@
         z-index: 120;
         display: flex;
         align-items: center;
-        gap: 10px;
       }
       .test-badge {
-        width: 46px;
-        height: 46px;
+        width: 28px;
+        height: 28px;
         flex: 0 0 auto;
         border-radius: 50%;
-        border: 2px solid #ffe9a8;
-        background: radial-gradient(circle at 35% 30%, #ffedb5 0%, #f2d67c 52%, #d29a26 100%);
-        color: #4a3205;
+        border: 1px solid rgba(201, 204, 216, 0.28);
+        background: rgba(18, 18, 26, 0.55);
+        color: rgba(201, 204, 216, 0.45);
+        opacity: 0.55;
         display: flex;
         align-items: center;
         justify-content: center;
         padding: 0;
         cursor: pointer;
-        animation: badgeGlow 1.6s ease-in-out infinite;
         -webkit-tap-highlight-color: transparent;
       }
-      .test-badge .ic { width: 24px; height: 24px; }
-      @keyframes badgeGlow {
-        0%, 100% { box-shadow: 0 0 10px rgba(247, 224, 142, 0.55), 0 0 24px rgba(232, 196, 118, 0.35); transform: scale(1); }
-        50% { box-shadow: 0 0 24px rgba(247, 224, 142, 0.95), 0 0 52px rgba(232, 196, 118, 0.65); transform: scale(1.08); }
-      }
-      .test-badge-hint {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        font-family: Georgia, "Times New Roman", serif;
-        font-size: 1.08rem;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        color: var(--gold-bright);
-        text-shadow: 0 0 14px rgba(247, 224, 142, 0.85), 0 1px 3px rgba(0, 0, 0, 0.8);
-        white-space: nowrap;
-        pointer-events: none;
-        transform-origin: left center;
-        animation: hintPulse 1.6s ease-in-out infinite;
-      }
-      @keyframes hintPulse {
-        0%, 100% { opacity: 0.8; transform: scale(1); }
-        50% { opacity: 1; transform: scale(1.09); }
-      }
-      .tb-arrow {
-        display: inline-block;
-        font-size: 1.25rem;
-        animation: arrowNudge 1.6s ease-in-out infinite;
-      }
-      @keyframes arrowNudge {
-        0%, 100% { transform: translateX(0); }
-        50% { transform: translateX(-5px); }
+      .test-badge .ic { width: 15px; height: 15px; }
+      @keyframes readmeGlow {
+        0%, 100% { box-shadow: 0 0 8px rgba(247, 224, 142, 0.45), 0 0 18px rgba(232, 196, 118, 0.28); }
+        50% { box-shadow: 0 0 18px rgba(247, 224, 142, 0.9), 0 0 38px rgba(232, 196, 118, 0.55); }
       }
       .test-panel {
         position: fixed;
@@ -915,6 +885,7 @@
         max-width: calc(100vw - 16px);
         max-height: calc(100vh - 84px - env(safe-area-inset-top, 0px));
         overflow-y: auto;
+        overflow-x: hidden;
         -webkit-overflow-scrolling: touch;
         background: rgba(13, 13, 20, 0.97);
         border: 1px solid rgba(201, 204, 216, 0.4);
@@ -964,16 +935,20 @@
       }
       .test-panel button:active,
       .test-panel a:active { background: #262633; border-color: var(--gold); }
-      /* README: bright gold and glowing, like the badge. */
+      /* README: bright gold and glowing. The pulse animates only the
+         glow (box-shadow), never the button's size or transform, so it
+         can never widen past the panel or trigger a horizontal
+         scrollbar. */
       .test-panel button.test-readme-btn {
         margin-top: 0;
+        max-width: 100%;
         text-align: center;
         font-weight: 700;
         font-size: 1rem;
         color: #4a3205;
         background: linear-gradient(180deg, #ffedb5 0%, #f2d67c 55%, #e2a458 100%);
         border: 2px solid #ffe9a8;
-        animation: badgeGlow 1.6s ease-in-out infinite;
+        animation: readmeGlow 1.6s ease-in-out infinite;
       }
       .test-panel button.test-readme-btn:active { background: linear-gradient(180deg, #ffe9a8 0%, #e8c476 100%); }
       /* Time-skip buttons: one compact section, three to a row, tight. */
@@ -1739,7 +1714,7 @@
       }
       @media (prefers-reduced-motion: reduce) {
         .rcard-chev { transition: none; }
-        .test-badge, .test-badge-hint, .tb-arrow, .test-panel button.test-readme-btn { animation: none; }
+        .test-panel button.test-readme-btn { animation: none; }
         .mh-ic, .countdown, .twinkles span, .card-slot.open .rcard, .card-slot.open .rcard::after, .rcard.closing,
         .foot .garland > span, .frame .fic, .food-tab, .cheers-btn, .cheers-btn.clinking .ic, .choice-btn, .choice-btn.rolling .ic,
         .celebration-flash.play, .celebration-blur.play, .celebration-banner.play,
@@ -1888,15 +1863,7 @@
         <button type="button" class="food-close" id="foodClose" aria-label="Close food menu">×</button>
       </div>
       <ul class="food-list">
-        <li><span class="fic2 ic-gold" aria-hidden="true"><svg class="ic"><use href="#i-star"></use></svg></span> Crab minis</li>
-        <li><span class="fic2 ic-champ" aria-hidden="true"><svg class="ic"><use href="#i-spark"></use></svg></span> Beef &amp; bacon jam crispy mini rolls</li>
-        <li><span class="fic2 ic-silver" aria-hidden="true"><svg class="ic"><use href="#i-confetti"></use></svg></span> Mini corn dogs</li>
-        <li><span class="fic2 ic-gold" aria-hidden="true"><svg class="ic"><use href="#i-star"></use></svg></span> Bacon wrapped chicken bites</li>
-        <li><span class="fic2 ic-champ" aria-hidden="true"><svg class="ic"><use href="#i-spark"></use></svg></span> Random noshes</li>
-        <li><span class="fic2 ic-gold" aria-hidden="true"><svg class="ic"><use href="#i-balloon"></use></svg></span> Hummus with cucumber &amp; pita</li>
-        <li><span class="fic2 ic-champ" aria-hidden="true"><svg class="ic"><use href="#i-spark"></use></svg></span> Grapes</li>
-        <li><span class="fic2 ic-silver" aria-hidden="true"><svg class="ic"><use href="#i-star"></use></svg></span> Paula's brownies</li>
-        <li><span class="fic2 ic-gold" aria-hidden="true"><svg class="ic"><use href="#i-glasses"></use></svg></span> Sauces: crab dip · mustard &amp; ketchup · sweet chili</li>
+        <li><span class="fic2 ic-gold" aria-hidden="true"><svg class="ic"><use href="#i-star"></use></svg></span> Example dish — tell Wren what to add for the night</li>
         <li class="midnight"><span class="fic2 ic-bright" aria-hidden="true"><svg class="ic"><use href="#i-clock"></use></svg></span> At midnight: a bubbly toast</li>
       </ul>
     </section>
@@ -1929,7 +1896,6 @@
     </div>
     <div class="test-badge-wrap">
       <button type="button" class="test-badge" id="testBadge" aria-label="Open the debug menu" aria-expanded="false" aria-controls="testPanel"><svg class="ic" aria-hidden="true"><use href="#i-clock"></use></svg></button>
-      <span class="test-badge-hint" aria-hidden="true"><span class="tb-arrow">←</span> Tap Here</span>
     </div>
     <div class="test-panel" id="testPanel" hidden>
       <div class="test-panel-head">DEBUG MENU</div>
@@ -1970,13 +1936,14 @@
           <p>This is the standalone New Year's Eve bar page that runs full-screen on the iPad during the party. It lives at <strong>crispybishop.github.io/shortcut-bridge/bar.html</strong>. Its source is the Muse space called <strong>Bar Display</strong> — that's where Wren edits it. There's also a twin space, <strong>Virtual Bar</strong>, which mirrors the same drink menu for planning during the year; this iPad page is the one guests actually use on the night.</p>
 
           <h3>How to update anything</h3>
-          <p>Just ask <strong>Wren</strong> (your Muse) in chat — wording, recipes, the cabinet, the food list, the year, anything. Wren rebuilds the page and republishes it to the exact same address, so the iPad's Home Screen icon never changes. One patience note: GitHub Pages can take up to about <strong>10 minutes</strong> to show a new version. If the iPad is still showing the old page after that, open the debug menu (the gold <strong>Tap Here</strong> badge, top-left) and tap <strong>↻ Refresh page</strong>.</p>
+          <p>Just ask <strong>Wren</strong> (your Muse) in chat — wording, recipes, the cabinet, the food list, the year, anything. Wren rebuilds the page and republishes it to the exact same address, so the iPad's Home Screen icon never changes. One patience note: GitHub Pages can take up to about <strong>10 minutes</strong> to show a new version. If the iPad is still showing the old page after that, open the debug menu (the small, dim clock badge, top-left) and tap <strong>↻ Refresh page</strong>.</p>
 
           <h3>The yearly checklist</h3>
           <ol>
+            <li><strong>Review the shopping list.</strong> Open the <strong>Shopping List</strong> in the debug menu and check it over. It starts blank each year except for one example row — rename or delete that row, then add everything the party needs.</li>
+            <li><strong>Review the bar inventory.</strong> Walk the real cabinet, compare it against the menu and The Cabinet list on this page, and tell Wren about every change — new bottles, finished bottles, recipe tweaks.</li>
+            <li><strong>Add to the food list.</strong> The "Show Me The Food!" tab at the top-right shows the night's food — it starts with just one example dish, so tell Wren what's actually being served and have the real dishes added.</li>
             <li><strong>Roll the year forward.</strong> The countdown target and every year mentioned on the page move to the new year. ✅ Already done for <strong>2028</strong> — the countdown runs to midnight at the start of January 1, 2028.</li>
-            <li><strong>Check the drinks.</strong> Walk the real cabinet, compare it against the menu and The Cabinet list on this page, and tell Wren about every change — new bottles, finished bottles, recipe tweaks.</li>
-            <li><strong>Update the food list.</strong> The "Show Me The Food!" tab at the top-right shows the night's food — tell Wren what's actually being served.</li>
             <li><span class="warn">⚠ Find NEW video links — do not skip this one!</span> The two ⚠ buttons in the debug menu still point at <em>last year's</em> streams, and the streams are published fresh every year, so last year's links won't carry the live show. The two to find: the <strong>official Times Square webcast</strong> (timessquarenyc.org, also at BallDropsHere.com) and a <strong>YouTube live stream</strong> from Times Square's channel. Ask Wren to hunt down the new ones and update the buttons before the party. The live ball drop is at <strong>10:00 PM Mountain</strong> — midnight Eastern.</li>
           </ol>
 
@@ -1992,7 +1959,7 @@
 
           <h3>The debug menu, explained</h3>
           <ul>
-            <li>The glowing gold <strong>Tap Here</strong> badge (top-left) opens the debug menu.</li>
+            <li>The small, dim clock badge (top-left) opens the debug menu.</li>
             <li><strong>Time buttons (8:00 PM – Midnight)</strong> jump the page's clock to that moment on December 31, so you can rehearse the countdown takeovers and the midnight celebration before guests arrive.</li>
             <li><strong>Reset Time</strong> returns the page to the real clock.</li>
             <li><strong>Shopping List</strong> opens the party shopping checklist — check things off, add, edit, and delete items right on the iPad. It's saved on this iPad, so it survives reloads.</li>
@@ -4396,29 +4363,13 @@
 
         /* ----- Shopping list ----- */
         /* Editable on the page and saved on this device (localStorage),
-           so checks and edits survive reloads on the party iPad. Seeded
-           from the page's own fresh/perishable cabinet items, the
-           midnight bubbly, and this year's food list. */
-        var SHOP_KEY = "bar-display-shopping-v1";
+           so checks and edits survive reloads on the party iPad. Starts
+           blank except for one placeholder example row the host can
+           rename or delete. The key is bumped to v2 so the old seeded
+           list does not carry over. */
+        var SHOP_KEY = "bar-display-shopping-v2";
         var SHOP_SEED = [
-          "Ice",
-          "Fresh limes",
-          "Fresh lemons",
-          "Heavy cream & heavy whipping cream",
-          "Unsweetened passion fruit juice",
-          "Coffee",
-          "Bubbly for the midnight toast",
-          "Crab minis",
-          "Beef & bacon jam crispy mini rolls",
-          "Mini corn dogs",
-          "Bacon wrapped chicken bites",
-          "Random noshes",
-          "Hummus with cucumber & pita",
-          "Grapes",
-          "Paula's brownies",
-          "Crab dip",
-          "Mustard & ketchup",
-          "Sweet chili"
+          "Example item — tap ✎ to rename, or ✕ to delete"
         ];
         var shopListEl = document.getElementById("shopList");
         var shopForm = document.getElementById("shopAddForm");
