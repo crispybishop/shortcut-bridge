@@ -844,9 +844,13 @@
       }
 
       /* ---------- Debug badge & panel ---------- */
-      /* The badge is deliberately barely visible: a small, dim clock
-         button tucked in the top-left corner. It still opens the debug
-         menu on tap, but stays out of the way during the party. */
+      /* The badge is deliberately loud while setting up: a bright,
+         glowing gold clock button in the top-left corner with a pulsing
+         "Tap Here" label and arrow beside it, impossible to miss. It
+         sits clear of the food tab (top-right). The pulses animate only
+         glow and opacity — never size or position — so the page layout
+         never moves. Once setup is done, README checklist step 6 has
+         next year's host ask Wren to tone it back down. */
       .test-badge-wrap {
         position: fixed;
         top: calc(10px + env(safe-area-inset-top, 0px));
@@ -854,24 +858,46 @@
         z-index: 120;
         display: flex;
         align-items: center;
+        gap: 10px;
       }
       .test-badge {
-        width: 28px;
-        height: 28px;
+        width: 46px;
+        height: 46px;
         flex: 0 0 auto;
         border-radius: 50%;
-        border: 1px solid rgba(201, 204, 216, 0.28);
-        background: rgba(18, 18, 26, 0.55);
-        color: rgba(201, 204, 216, 0.45);
-        opacity: 0.55;
+        border: 2px solid #ffe9a8;
+        background: linear-gradient(180deg, #ffedb5 0%, #f2d67c 55%, #e2a458 100%);
+        color: #4a3205;
         display: flex;
         align-items: center;
         justify-content: center;
         padding: 0;
         cursor: pointer;
+        box-shadow: 0 0 18px rgba(247, 224, 142, 0.85), 0 0 44px rgba(232, 196, 118, 0.55), 0 6px 16px rgba(0, 0, 0, 0.45);
+        animation: badgeGlow 1.6s ease-in-out infinite;
         -webkit-tap-highlight-color: transparent;
       }
-      .test-badge .ic { width: 15px; height: 15px; }
+      .test-badge .ic { width: 24px; height: 24px; }
+      .test-badge:active { transform: scale(0.93); }
+      @keyframes badgeGlow {
+        0%, 100% { box-shadow: 0 0 14px rgba(247, 224, 142, 0.7), 0 0 34px rgba(232, 196, 118, 0.45), 0 6px 16px rgba(0, 0, 0, 0.45); }
+        50% { box-shadow: 0 0 26px rgba(247, 224, 142, 1), 0 0 62px rgba(232, 196, 118, 0.75), 0 6px 16px rgba(0, 0, 0, 0.45); }
+      }
+      .test-badge-hint {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.15rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+        color: var(--gold-bright);
+        text-shadow: 0 0 14px rgba(247, 224, 142, 0.75), 0 2px 6px rgba(0, 0, 0, 0.7);
+        pointer-events: none;
+        animation: hintPulse 1.6s ease-in-out infinite;
+      }
+      @keyframes hintPulse {
+        0%, 100% { opacity: 0.72; }
+        50% { opacity: 1; }
+      }
       @keyframes readmeGlow {
         0%, 100% { box-shadow: 0 0 8px rgba(247, 224, 142, 0.45), 0 0 18px rgba(232, 196, 118, 0.28); }
         50% { box-shadow: 0 0 18px rgba(247, 224, 142, 0.9), 0 0 38px rgba(232, 196, 118, 0.55); }
@@ -1715,6 +1741,7 @@
       @media (prefers-reduced-motion: reduce) {
         .rcard-chev { transition: none; }
         .test-panel button.test-readme-btn { animation: none; }
+        .test-badge, .test-badge-hint { animation: none; }
         .mh-ic, .countdown, .twinkles span, .card-slot.open .rcard, .card-slot.open .rcard::after, .rcard.closing,
         .foot .garland > span, .frame .fic, .food-tab, .cheers-btn, .cheers-btn.clinking .ic, .choice-btn, .choice-btn.rolling .ic,
         .celebration-flash.play, .celebration-blur.play, .celebration-banner.play,
@@ -1896,6 +1923,7 @@
     </div>
     <div class="test-badge-wrap">
       <button type="button" class="test-badge" id="testBadge" aria-label="Open the debug menu" aria-expanded="false" aria-controls="testPanel"><svg class="ic" aria-hidden="true"><use href="#i-clock"></use></svg></button>
+      <span class="test-badge-hint" aria-hidden="true">← Tap Here</span>
     </div>
     <div class="test-panel" id="testPanel" hidden>
       <div class="test-panel-head">DEBUG MENU</div>
@@ -1936,7 +1964,7 @@
           <p>This is the standalone New Year's Eve bar page that runs full-screen on the iPad during the party. It lives at <strong>crispybishop.github.io/shortcut-bridge/bar.html</strong>. Its source is the Muse space called <strong>Bar Display</strong> — that's where Wren edits it. There's also a twin space, <strong>Virtual Bar</strong>, which mirrors the same drink menu for planning during the year; this iPad page is the one guests actually use on the night.</p>
 
           <h3>How to update anything</h3>
-          <p>Just ask <strong>Wren</strong> (your Muse) in chat — wording, recipes, the cabinet, the food list, the year, anything. Wren rebuilds the page and republishes it to the exact same address, so the iPad's Home Screen icon never changes. One patience note: GitHub Pages can take up to about <strong>10 minutes</strong> to show a new version. If the iPad is still showing the old page after that, open the debug menu (the small, dim clock badge, top-left) and tap <strong>↻ Refresh page</strong>.</p>
+          <p>Just ask <strong>Wren</strong> (your Muse) in chat — wording, recipes, the cabinet, the food list, the year, anything. Wren rebuilds the page and republishes it to the exact same address, so the iPad's Home Screen icon never changes. One patience note: GitHub Pages can take up to about <strong>10 minutes</strong> to show a new version. If the iPad is still showing the old page after that, open the debug menu (the bright gold Tap Here badge, top-left) and tap <strong>↻ Refresh page</strong>.</p>
 
           <h3>The yearly checklist</h3>
           <ol>
@@ -1945,6 +1973,7 @@
             <li><strong>Add to the food list.</strong> The "Show Me The Food!" tab at the top-right shows the night's food — it starts with just one example dish, so tell Wren what's actually being served and have the real dishes added.</li>
             <li><strong>Roll the year forward.</strong> The countdown target and every year mentioned on the page move to the new year. ✅ Already done for <strong>2028</strong> — the countdown runs to midnight at the start of January 1, 2028.</li>
             <li><span class="warn">⚠ Find NEW video links — do not skip this one!</span> The two ⚠ buttons in the debug menu still point at <em>last year's</em> streams, and the streams are published fresh every year, so last year's links won't carry the live show. The two to find: the <strong>official Times Square webcast</strong> (timessquarenyc.org, also at BallDropsHere.com) and a <strong>YouTube live stream</strong> from Times Square's channel. Ask Wren to hunt down the new ones and update the buttons before the party. The live ball drop is at <strong>10:00 PM Mountain</strong> — midnight Eastern.</li>
+            <li><strong>Tone down the debug badge — last, once everything is ready.</strong> While you're setting up and testing, the debug badge (top-left) is bright gold and glowing with a pulsing <strong>"Tap Here"</strong> label, so it's impossible to miss. That's on purpose for setup — but it will distract guests during the party. So once everything above is done and tested, ask <strong>Wren</strong> to make the debug badge small and dim and remove the "Tap Here" indicator before the party. The badge still opens the debug menu exactly the same way; it just stops shouting.</li>
           </ol>
 
           <h3>How the night runs</h3>
@@ -1959,7 +1988,7 @@
 
           <h3>The debug menu, explained</h3>
           <ul>
-            <li>The small, dim clock badge (top-left) opens the debug menu.</li>
+            <li>The glowing gold Tap Here badge (top-left) opens the debug menu.</li>
             <li><strong>Time buttons (8:00 PM – Midnight)</strong> jump the page's clock to that moment on December 31, so you can rehearse the countdown takeovers and the midnight celebration before guests arrive.</li>
             <li><strong>Reset Time</strong> returns the page to the real clock.</li>
             <li><strong>Shopping List</strong> opens the party shopping checklist — check things off, add, edit, and delete items right on the iPad. It's saved on this iPad, so it survives reloads.</li>
