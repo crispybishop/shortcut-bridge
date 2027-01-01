@@ -918,6 +918,38 @@
       .twinkles span.champ { color: var(--champ); }
       @keyframes twinkle { 0%, 100% { opacity: 0.08; transform: scale(0.65) rotate(0deg); } 50% { opacity: 0.85; transform: scale(1.12) rotate(25deg); } }
 
+      /* ---------- Method key (top of the menu) ---------- */
+      .method-key {
+        margin: 28px auto 2px;
+        max-width: 1020px;
+        border: 1px solid rgba(232, 196, 118, 0.45);
+        border-radius: 12px;
+        background: linear-gradient(160deg, #15151f 0%, #0c0c13 100%);
+        box-shadow: inset 0 0 18px rgba(232, 196, 118, 0.08), 0 10px 24px rgba(0, 0, 0, 0.4);
+        padding: 13px 22px 15px;
+        text-align: center;
+      }
+      .method-key .mk-title {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.08rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        color: var(--gold);
+        margin: 0 0 7px;
+      }
+      .method-key .mk-items {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px 30px;
+        font-size: 0.96rem;
+        color: var(--cream-dim);
+      }
+      .method-key .mk-items b { font-family: Georgia, "Times New Roman", serif; color: var(--gold-bright); }
+
       /* ---------- Menu: two columns ---------- */
       .menu-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 42px; align-items: start; }
       .menu-col { min-width: 0; }
@@ -1712,6 +1744,15 @@
         </div>
       </header>
 
+      <div class="method-key">
+        <p class="mk-title">How to make these drinks</p>
+        <ul class="mk-items">
+          <li><b>Shake</b> — with ice, about 10–12 seconds</li>
+          <li><b>Stir</b> — with ice, about 20–30 seconds, until cold</li>
+          <li><b>Build</b> — directly in the serving glass, carbonation added last</li>
+        </ul>
+      </div>
+
             <div class="menu-cols">
         <section class="menu-col">
           <h2><span class="h2-ic ic-gold" aria-hidden="true"><svg class="ic"><use href="#i-glasses"></use></svg></span> Classics <span class="h2-ic ic-silver" aria-hidden="true"><svg class="ic"><use href="#i-coupe"></use></svg></span></h2>
@@ -1805,7 +1846,7 @@
               <ul class="ingredients">
                 <li><span>E&amp;J Brandy VS</span> <span class="amt">1½ oz</span></li>
                 <li><span>Hiram Walker Crème de Cacao</span> <span class="amt">1 oz</span></li>
-                <li><span>Cream</span> <span class="amt">1 oz</span></li>
+                <li><span>Heavy cream</span> <span class="amt">1 oz</span></li>
                 <li><span>Fresh nutmeg</span> <span class="amt">grated on top</span></li>
               </ul>
               <div class="serve">
@@ -1825,6 +1866,7 @@
               <span class="rcard-chev" aria-hidden="true"></span>
             </button></h3>
             <div class="rcard-body" hidden>
+              <p class="tagline">House variation — spiced rum and triple sec in place of the classic rums and curaçao</p>
               <div class="pills">
                 <span class="pill">needs fresh: lime</span>
               </div>
@@ -2000,6 +2042,7 @@
               <span class="rcard-chev" aria-hidden="true"></span>
             </button></h3>
             <div class="rcard-body" hidden>
+              <p class="tagline">House variation — bourbon in place of the classic Scotch</p>
               <ul class="ingredients">
                 <li><span>Knob Creek Bourbon</span> <span class="amt">2 oz</span></li>
                 <li><span>Romeo Amaretto</span> <span class="amt">¾ oz</span></li>
@@ -2077,7 +2120,7 @@
               <ul class="ingredients">
                 <li><span>Tito's Handmade Vodka</span> <span class="amt">2 oz</span></li>
                 <li><span>Kahlúa</span> <span class="amt">½ oz</span></li>
-                <li><span>Fresh coffee</span> <span class="amt">1 oz</span></li>
+                <li><span>Strong brewed coffee, cooled</span> <span class="amt">1 oz</span></li>
                 <li><span>Master of Mixes Simple Syrup</span> <span class="amt">¼ oz</span></li>
               </ul>
               <div class="serve">
@@ -2262,6 +2305,7 @@
               <span class="rcard-chev" aria-hidden="true"></span>
             </button></h3>
             <div class="rcard-body" hidden>
+              <p class="tagline">House variation — finished with a dash of lavender bitters</p>
               <ul class="ingredients">
                 <li><span>Tanqueray</span> <span class="amt">2½ oz</span></li>
                 <li><span>Dolin Dry Vermouth</span> <span class="amt">½ oz</span></li>
@@ -2341,7 +2385,7 @@
               <ul class="ingredients">
                 <li><span>Hot coffee</span> <span class="amt">4 oz</span></li>
                 <li><span>Kavanagh Irish Cream</span> <span class="amt">1½ oz</span></li>
-                <li><span>Cream</span> <span class="amt">½ oz, lightly whipped</span></li>
+                <li><span>Heavy whipping cream, lightly whipped</span> <span class="amt">½ oz</span></li>
               </ul>
               <div class="serve">
                 <p><span class="lbl">Glass:</span> Mug, hot</p>
@@ -2368,7 +2412,7 @@
                 <li><span>E&amp;J Brandy VS</span> <span class="amt">1 oz</span></li>
                 <li><span>Kahlúa</span> <span class="amt">1 oz</span></li>
                 <li><span>Cooled brewed coffee</span> <span class="amt">1 oz</span></li>
-                <li><span>Cream</span> <span class="amt">1 oz</span></li>
+                <li><span>Heavy cream</span> <span class="amt">1 oz</span></li>
                 <li><span>Fresh nutmeg</span> <span class="amt">grated on top</span></li>
               </ul>
               <div class="serve">
@@ -2396,7 +2440,7 @@
                 <li><span>Banana Liqueur</span> <span class="amt">1 oz</span></li>
                 <li><span>Sailor Jerry</span> <span class="amt">1 oz</span></li>
                 <li><span>Simple Truth Organic Coconut Water</span> <span class="amt">1 oz</span></li>
-                <li><span>Cream</span> <span class="amt">½ oz</span></li>
+                <li><span>Heavy cream</span> <span class="amt">½ oz</span></li>
                 <li><span>Master of Mixes Simple Syrup</span> <span class="amt">¼ oz</span></li>
                 <li><span>Fresh lime juice</span> <span class="amt">½ oz</span></li>
               </ul>
@@ -2503,7 +2547,7 @@
               <ul class="ingredients">
                 <li><span>Bacardi Superior</span> <span class="amt">1½ oz</span></li>
                 <li><span>Simple Truth Organic Coconut Water</span> <span class="amt">2 oz</span></li>
-                <li><span>Cream</span> <span class="amt">1 oz</span></li>
+                <li><span>Heavy cream</span> <span class="amt">1 oz</span></li>
                 <li><span>Master of Mixes Simple Syrup</span> <span class="amt">½ oz</span></li>
               </ul>
               <div class="serve">
@@ -2681,7 +2725,7 @@
                 <li><span>Southern Comfort</span> <span class="amt">1½ oz</span></li>
                 <li><span>Hiram Walker Butterscotch</span> <span class="amt">½ oz</span></li>
                 <li><span>Kavanagh Irish Cream</span> <span class="amt">½ oz</span></li>
-                <li><span>Cream</span> <span class="amt">½ oz</span></li>
+                <li><span>Heavy cream</span> <span class="amt">½ oz</span></li>
               </ul>
               <div class="serve">
                 <p><span class="lbl">Glass:</span> Coupe, up</p>
@@ -2763,7 +2807,7 @@
                 <li><span>Hot coffee</span> <span class="amt">3 oz</span></li>
                 <li><span>Hiram Walker Crème de Cacao</span> <span class="amt">1 oz</span></li>
                 <li><span>Sailor Jerry</span> <span class="amt">1 oz</span></li>
-                <li><span>Cream</span> <span class="amt">½ oz</span></li>
+                <li><span>Heavy whipping cream, lightly whipped</span> <span class="amt">½ oz</span></li>
               </ul>
               <div class="serve">
                 <p><span class="lbl">Glass:</span> Mug, hot</p>
@@ -2835,6 +2879,7 @@
               <span class="rcard-chev" aria-hidden="true"></span>
             </button></h3>
             <div class="rcard-body" hidden>
+              <p class="tagline">House variation — grenadine and lemon in place of the classic cranberry and lime</p>
               <div class="pills">
                 <span class="pill">needs fresh: lemon</span>
               </div>
@@ -2860,6 +2905,7 @@
               <span class="rcard-chev" aria-hidden="true"></span>
             </button></h3>
             <div class="rcard-body" hidden>
+              <p class="tagline">House variation — Uganda Waragi with a touch of maraschino</p>
               <ul class="ingredients">
                 <li><span>Uganda Waragi</span> <span class="amt">2 oz</span></li>
                 <li><span>Dolin Dry Vermouth</span> <span class="amt">¾ oz</span></li>
@@ -2885,7 +2931,7 @@
                 <li><span class="zp-name">Ginger Snap</span><span class="zp-build">Run a lime wedge around the rim, dip the rim in Tajín, then pour 5 oz ginger beer over ice; lime wedge is the garnish</span></li>
                 <li><span class="zp-name">Sunset Fizz</span><span class="zp-build">Built over ice: 4 oz San Pellegrino, add ½ oz grenadine last, lemon twist</span></li>
                 <li><span class="zp-name">Island Cooler</span><span class="zp-build">4 oz coconut water + ½ oz orgeat + ½ oz lime juice — stir to combine, served over ice</span></li>
-                <li><span class="zp-name">Iced Velvet</span><span class="zp-build">4 oz chilled coffee + 1 oz cream + ½ oz simple syrup over ice</span></li>
+                <li><span class="zp-name">Iced Velvet</span><span class="zp-build">4 oz chilled coffee + 1 oz heavy cream + ½ oz simple syrup over ice, stir to combine</span></li>
               </ul>
             </article>
           </div>
