@@ -3476,10 +3476,24 @@
         function cdPad(n) { return (n < 10 ? "0" : "") + n; }
         function cdFmt(ms) {
           var s = Math.floor(Math.abs(ms) / 1000);
+          /* Long range (more than 24 hours to go): total hours no longer
+             fit the two-digit hours slot — a year out they read 8,7xx and
+             the cell grid clipped them to "87". Show whole days plus the
+             time-of-day remainder instead (e.g. 364d 08 : 24 : 10), the
+             days figure taking as many digits as it needs. At 24 hours
+             and under, the plain HH : MM : SS format below is unchanged. */
+          if (s > 86400) {
+            var days = Math.floor(s / 86400);
+            var rem = s % 86400;
+            var rh = Math.floor(rem / 3600);
+            var rm = Math.floor((rem % 3600) / 60);
+            var rs = rem % 60;
+            return { str: days + "d " + cdPad(rh) + " : " + cdPad(rm) + " : " + cdPad(rs), h: cdPad(rh), m: cdPad(rm), s: cdPad(rs), d: String(days), long: true };
+          }
           var h = Math.floor(s / 3600);
           var m = Math.floor((s % 3600) / 60);
           var sec = s % 60;
-          return { str: cdPad(h) + " : " + cdPad(m) + " : " + cdPad(sec), h: cdPad(h), m: cdPad(m), s: cdPad(sec) };
+          return { str: cdPad(h) + " : " + cdPad(m) + " : " + cdPad(sec), h: cdPad(h), m: cdPad(m), s: cdPad(sec), long: false };
         }
         /* After midnight the timer is a live clock, not an elapsed
            count-up: format a timestamp as 12-hour local time, so
@@ -3499,6 +3513,12 @@
            seconds roll only when the engine asks. */
         var cdCells = { h: [], m: [], s: [] };
         var cdGroups = {};
+        /* Long-range display mode: while the days format is up, the
+           masthead timer is plain text (the days figure is variable
+           width, so the fixed two-digit cell grid cannot hold it).
+           cdTextMode tracks which rendering is live so cdRender only
+           rebuilds the cell grid on the switch back under 24 hours. */
+        var cdTextMode = false;
         function cdMakeCell(parent, arr) {
           var c = document.createElement("span");
           c.className = "cd-d";
@@ -3515,6 +3535,9 @@
         function cdBuildCells() {
           if (!cdTime) return;
           cdTime.innerHTML = "";
+          cdCells = { h: [], m: [], s: [] };
+          cdGroups = {};
+          cdTextMode = false;
           [["h", 2], ["m", 2], ["s", 2]].forEach(function (spec, gi) {
             if (gi > 0) {
               var sep = document.createElement("span");
@@ -3765,6 +3788,28 @@
             if (cdLabel.textContent !== label) cdLabel.textContent = label;
             cdLabel.style.display = label ? "" : "none";
           }
+          if (f.long) {
+            /* Long-range days format: plain text, so the days figure
+               can take as many digits as it needs. Split-flap rolls and
+               tick pops never apply up here — they live in the final
+               hour, long after the switch back to the cell grid. */
+            if (!cdTextMode) {
+              cdTime.innerHTML = "";
+              cdCells = { h: [], m: [], s: [] };
+              cdGroups = {};
+              cdTextMode = true;
+            }
+            if (cdTime.textContent !== f.str) cdTime.textContent = f.str;
+            if (bigTimeOpen) {
+              bigTimeTime.textContent = f.str;
+              bigTimeLabel.textContent = label;
+            }
+            return;
+          }
+          /* Under 24 hours (and for the after-midnight live clock):
+             the original two-digit cell grid, rebuilt once if the
+             days format was showing. */
+          if (cdTextMode) cdBuildCells();
           cdSetGroup(cdCells.h, f.h, false);
           if (minFall) {
             /* Final-15 minute rollover: the first minute digit swaps in
