@@ -12,3 +12,6 @@ the Shortcut then fetches the signed form and sends it on to the bank.
 The page is deliberately minimal. It holds no data of its own, and it does
 nothing without the full original link — opened bare, it just shows an
 "incomplete link" message.
+
+The folder's name is part of the page's address — the Shortcut points
+here, so the folder and file names stay as they are.
